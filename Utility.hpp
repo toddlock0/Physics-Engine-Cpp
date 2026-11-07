@@ -1,7 +1,11 @@
 #pragma once
 
-class Utility
+namespace Utility
 {
-public:
-    static void sleep(int milliseconds);
-};
+
+static constexpr int CeilDivide(int numerator, int denominator)
+{
+    return numerator / denominator + (numerator % denominator != 0);
+}
+
+}

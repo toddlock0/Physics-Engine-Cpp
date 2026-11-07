@@ -4,7 +4,7 @@
         {
             "label": "Build Physics Engine",
             "type": "shell",
-            "command": "call \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\Tools\\VsDevCmd.bat\" && if not exist build mkdir build && cl /nologo /EHsc /std:c++17 /Fe:build\\PhysicsEngine.exe main.cpp Engine.cpp Utility.cpp Config.cpp",
+            "command": "call \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\Tools\\VsDevCmd.bat\" && cl /nologo /EHsc /std:c++17 /Fe:build\\PhysicsEngine.exe main.cpp Engine.cpp",
             "options": {
                 "shell": {
                     "executable": "C:\\Windows\\System32\\cmd.exe",

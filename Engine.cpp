@@ -1,20 +1,24 @@
+#include "Constants.hpp"
 #include "Engine.hpp"
-#include "Utility.hpp"
 
+#include <chrono>
 #include <iostream>
 
-Engine::Engine()
-    : mConfig("config.json")
-{
-}
+using Clock = std::chrono::steady_clock;
+using TimePoint = Clock::time_point;
 
 void Engine::run() const
 {
     std::cout << "Hello, world!" << std::endl;
+
+    TimePoint nextTick = Clock::now();
     int i = 0;
     while (true)
     {
         std::cout << "Running... " << i++ << std::endl;
-        Utility::sleep(100);
+
+        nextTick += std::chrono::duration_cast<Clock::duration>(
+            std::chrono::duration<double>(FRAMES_PER_SECOND_INVERTED)
+        );
     }
 }
