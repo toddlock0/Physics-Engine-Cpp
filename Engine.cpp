@@ -45,11 +45,8 @@ void Engine::run()
 
     initializeBalls();
 
-    int i = 0;
     while (true)
     {
-        std::cout << "Running... " << i++ << std::endl;
-
         std::chrono::steady_clock::time_point currentTime =
             std::chrono::steady_clock::now();
         if (currentTime < mNextTick)
@@ -59,6 +56,8 @@ void Engine::run()
         mNextTick += tick_duration;
 
         mFrameCount++;
+
+        currentTime = std::chrono::steady_clock::now();
         if (currentTime >= mNextSecond)
         {
             std::cout << "FPS: " << mFrameCount << std::endl;
