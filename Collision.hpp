@@ -7,16 +7,6 @@ enum CollisionType
     None
 };
 
-struct SimpleCollision
-{
-    SimpleCollision(CollisionType type, int ballIndex1, int ballIndex2)
-        : mType(type), mBallIndex1(ballIndex1), mBallIndex2(ballIndex2) {}
-
-    CollisionType mType;
-    int mBallIndex1;
-    int mBallIndex2;
-};
-
 struct FutureCollision
 {
     FutureCollision(double mTime, CollisionType mType, int mBallIndex1, int mBallIndex2)

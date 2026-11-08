@@ -9,7 +9,7 @@ public:
     Ball(int index, float positionX, float positionY, float velocityX,
          float velocityY, float radius);
 
-    SimpleCollision SimpleCollides(const Ball& other) const;
+    bool SimpleCollides(const Ball& other) const;
     FutureCollision FutureCollides(const Ball& other) const;
 private:
     int mIndex;

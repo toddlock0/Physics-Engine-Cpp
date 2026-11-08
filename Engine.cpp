@@ -5,9 +5,27 @@
 
 void Engine::initializeBalls()
 {
-    for (int i = 0; i < NUMBER_BALLS; ++i)
+    int index = 0;
+    while (mBalls.size() < NUMBER_BALLS)
     {
-        mBalls.emplace_back(i);
+        Ball candidate_ball = Ball(index);
+
+        bool collides_with_existing = false;
+        for (const auto& existing_ball : mBalls)
+        {
+            if (candidate_ball.SimpleCollides(existing_ball))
+            {
+                collides_with_existing = true;
+                break;
+            }
+        }
+
+        if (collides_with_existing == false)
+        {
+            mBalls.push_back(candidate_ball);
+        }
+        
+        index++;
     }
 }
 

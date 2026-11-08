@@ -25,20 +25,13 @@ Ball::Ball(int index, float positionX, float positionY, float velocityX,
 {
 }
 
-SimpleCollision Ball::SimpleCollides(const Ball& other) const
+bool Ball::SimpleCollides(const Ball& other) const
 {
     float dx = mPositionX - other.mPositionX;
     float dy = mPositionY - other.mPositionY;
     float distanceSquared = dx * dx + dy * dy;
     float radiusSum = mRadius + other.mRadius;
-    if (distanceSquared <= radiusSum * radiusSum)
-    {
-        return SimpleCollision(CollisionType::BallToWall, mIndex, other.mIndex);
-    }
-    else
-    {
-        return SimpleCollision(CollisionType::None, -1, -1); // No collision
-    }
+    return distanceSquared <= radiusSum * radiusSum;
 }
 
 FutureCollision Ball::FutureCollides(const Ball& other) const
