@@ -3,14 +3,11 @@
 
 Ball::Ball(int index)
     : mIndex(index),
-      mPositionX(static_cast<float>(Utility::RandomDouble(MIN_X + BALL_MAX_RADIUS, MAX_X - BALL_MAX_RADIUS))),
-      mPositionY(static_cast<float>(Utility::RandomDouble(MIN_Y + BALL_MAX_RADIUS, MAX_Y - BALL_MAX_RADIUS))),
-      mVelocityX(static_cast<float>(
-          Utility::RandomDouble(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED))),
-      mVelocityY(static_cast<float>(
-          Utility::RandomDouble(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED))),
-      mRadius(static_cast<float>(
-          Utility::RandomDouble(BALL_MIN_RADIUS, BALL_MAX_RADIUS)))
+      mPositionX(Utility::RandomFloat(MIN_X + BALL_MAX_RADIUS, MAX_X - BALL_MAX_RADIUS)),
+      mPositionY(Utility::RandomFloat(MIN_Y + BALL_MAX_RADIUS, MAX_Y - BALL_MAX_RADIUS)),
+      mVelocityX(Utility::RandomFloat(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
+      mVelocityY(Utility::RandomFloat(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
+      mRadius(Utility::RandomFloat(BALL_MIN_RADIUS, BALL_MAX_RADIUS))
 {
 }
 

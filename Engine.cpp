@@ -33,7 +33,7 @@ void Engine::run()
 {
     const auto tick_duration =
         std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-            std::chrono::milliseconds(TICK_DURATION_MS));
+            std::chrono::nanoseconds(TICK_DURATION_NS));
 
     std::cout << "Hello, world!" << std::endl;
 
