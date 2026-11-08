@@ -22,6 +22,17 @@ Ball::Ball(int index, float positionX, float positionY, float velocityX,
 {
 }
 
+void Ball::Move()
+{
+    mPositionX += mVelocityX / FRAMES_PER_SECOND;
+    mPositionY += mVelocityY / FRAMES_PER_SECOND;
+}
+
+void Ball::ApplyGravity()
+{
+    mVelocityY -= GRAVITY_ACCELERATION / FRAMES_PER_SECOND;
+}
+
 bool Ball::SimpleCollides(const Ball& other) const
 {
     float dx = mPositionX - other.mPositionX;

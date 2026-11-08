@@ -9,9 +9,14 @@ public:
     Ball(int index, float positionX, float positionY, float velocityX,
          float velocityY, float radius);
 
+    void Move();
+    void ApplyGravity();
+
+
     bool SimpleCollides(const Ball& other) const;
     FutureCollision FutureCollides(const Ball& other) const;
     FutureCollision WallCollides(const Ball& other) const;
+
     float positionX() const;
     float positionY() const;
     float velocityX() const;

@@ -52,6 +52,12 @@ void Engine::run()
             break;
         }
 
+        for (auto& ball : mBalls)
+        {
+            ball.Move();
+            ball.ApplyGravity();
+        }
+
         std::chrono::steady_clock::time_point currentTime =
             std::chrono::steady_clock::now();
 

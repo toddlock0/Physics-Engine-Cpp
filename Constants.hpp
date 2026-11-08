@@ -15,7 +15,8 @@ inline constexpr std::chrono::duration<double> TICK_DURATION =
 inline constexpr double UPDATE_RATE_NS = SECONDS_IN_NS / FRAMES_PER_SECOND;
 inline constexpr double SLEEP_TIME_NS = 1.0 / (UPDATE_RATE_NS * 100.0);
 
-inline constexpr float GRAVITY_ACCELERATION = 9.81f;
+inline constexpr float GRAVITY_SCALE_FACTOR = 40.0f;
+inline constexpr float GRAVITY_ACCELERATION = -9.81f * GRAVITY_SCALE_FACTOR;
 
 inline constexpr int NUMBER_BALLS = 10;
 
@@ -36,4 +37,4 @@ inline constexpr int NUMBER_Y_SECTORS_PER_THREAD =
 inline constexpr int BALL_MIN_RADIUS = 10;
 inline constexpr int BALL_MAX_RADIUS = 40;
 inline constexpr float BALL_COMBINED_MAX_RADIUS = BALL_MAX_RADIUS * 2.0f;
-inline constexpr float BALL_START_MAX_SPEED = 1.0f;
+inline constexpr float BALL_START_MAX_SPEED = 50.0f;
