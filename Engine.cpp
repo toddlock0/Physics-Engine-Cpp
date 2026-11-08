@@ -2,6 +2,7 @@
 #include "Engine.hpp"
 
 #include <iostream>
+#include <raylib.h>
 
 void Engine::initializeBalls()
 {
@@ -46,6 +47,11 @@ void Engine::run()
 
     while (true)
     {
+        if (WindowShouldClose())
+        {
+            break;
+        }
+
         std::chrono::steady_clock::time_point currentTime =
             std::chrono::steady_clock::now();
 
@@ -59,6 +65,20 @@ void Engine::run()
                 TICK_DURATION * static_cast<double>(++mTickCount));
 
         mFrameCount++;
+
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+
+        for (const auto& ball : mBalls)
+        {
+            DrawCircle(
+                static_cast<int>(ball.positionX()),
+                static_cast<int>(ball.positionY()),
+                ball.radius(),
+                BLUE);
+        }
+
+        EndDrawing();
 
         currentTime = std::chrono::steady_clock::now();
         if (currentTime >= mNextSecond)

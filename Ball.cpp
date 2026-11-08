@@ -42,3 +42,28 @@ FutureCollision Ball::WallCollides(const Ball& other) const
     // Placeholder for future collision detection logic
     return FutureCollision(-1.0, CollisionType::BallToWall, -1, -1); // No wall collision
 }
+
+float Ball::positionX() const
+{
+    return mPositionX;
+}
+
+float Ball::positionY() const
+{
+    return mPositionY;
+}
+
+float Ball::velocityX() const
+{
+    return mVelocityX;
+}
+
+float Ball::velocityY() const
+{
+    return mVelocityY;
+}
+
+float Ball::radius() const
+{
+    return mRadius;
+}

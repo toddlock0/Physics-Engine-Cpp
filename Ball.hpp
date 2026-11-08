@@ -12,6 +12,12 @@ public:
     bool SimpleCollides(const Ball& other) const;
     FutureCollision FutureCollides(const Ball& other) const;
     FutureCollision WallCollides(const Ball& other) const;
+    float positionX() const;
+    float positionY() const;
+    float velocityX() const;
+    float velocityY() const;
+    float radius() const;
+
 private:
     int mIndex;
     float mPositionX;
