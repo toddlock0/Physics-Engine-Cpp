@@ -9,6 +9,7 @@
 class Engine
 {
 public:
+    void initializeBalls();
     void run();
 
 private:

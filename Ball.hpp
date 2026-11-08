@@ -1,10 +1,18 @@
 #pragma once
 
+#include "Collision.hpp"
+
 class Ball
 {
 public:
-    Ball(float mPositionX, float mPositionY, float mVelocityX, float mVelocityY, float mRadius);
+    explicit Ball(int index);
+    Ball(int index, float positionX, float positionY, float velocityX,
+         float velocityY, float radius);
+
+    SimpleCollision SimpleCollides(const Ball& other) const;
+    FutureCollision FutureCollides(const Ball& other) const;
 private:
+    int mIndex;
     float mPositionX;
     float mPositionY;
     float mVelocityX;

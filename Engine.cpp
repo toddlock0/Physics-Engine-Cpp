@@ -3,6 +3,14 @@
 
 #include <iostream>
 
+void Engine::initializeBalls()
+{
+    for (int i = 0; i < NUMBER_BALLS; ++i)
+    {
+        mBalls.emplace_back(i);
+    }
+}
+
 void Engine::run()
 {
     const auto tick_duration =
@@ -10,6 +18,8 @@ void Engine::run()
             std::chrono::milliseconds(TICK_DURATION_MS));
 
     std::cout << "Hello, world!" << std::endl;
+
+    initializeBalls();
 
     int i = 0;
     while (true)
