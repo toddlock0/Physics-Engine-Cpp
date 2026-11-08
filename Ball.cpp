@@ -40,5 +40,5 @@ FutureCollision Ball::FutureCollides(const Ball& other) const
 FutureCollision Ball::WallCollides(const Ball& other) const
 {
     // Placeholder for future collision detection logic
-    return FutureCollision(-1.0, CollisionType::BallToWall, -1, -1); // No future collision
+    return FutureCollision(-1.0, CollisionType::BallToWall, -1, -1); // No wall collision
 }
