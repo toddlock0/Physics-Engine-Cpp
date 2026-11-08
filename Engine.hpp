@@ -2,13 +2,22 @@
 
 #include "Ball.hpp"
 
+#include <chrono>
 #include <vector>
+#include <thread>
 
 class Engine
 {
 public:
-    void run() const;
+    void run();
 
 private:
     std::vector<Ball> mBalls;
+    std::chrono::steady_clock::time_point mNextTick =
+        std::chrono::steady_clock::now();
+    int mFrameCount = 0;
+    std::chrono::steady_clock::time_point mNextSecond =
+        std::chrono::steady_clock::now() +
+        std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+            std::chrono::seconds(1));
 };
