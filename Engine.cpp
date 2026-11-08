@@ -6,10 +6,15 @@
 void Engine::initializeBalls()
 {
     int index = 0;
+
+    // Reserve enough memory for all the balls we will need to create
+    mBalls.reserve(NUMBER_BALLS);
     while (mBalls.size() < NUMBER_BALLS)
     {
+        // Create a ball with random starting coordinates and velocity
         Ball candidate_ball = Ball(index);
 
+        // Check if it collides with any existing balls
         bool collides_with_existing = false;
         for (const auto& existing_ball : mBalls)
         {
@@ -20,6 +25,7 @@ void Engine::initializeBalls()
             }
         }
 
+        // Add it if it doesn't collide with any existing balls
         if (collides_with_existing == false)
         {
             mBalls.push_back(std::move(candidate_ball));
