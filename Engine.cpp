@@ -37,23 +37,26 @@ void Engine::initializeBalls()
 
 void Engine::run()
 {
-    const auto tick_duration =
-        std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-            std::chrono::nanoseconds(TICK_DURATION_NS));
-
     std::cout << "Hello, world!" << std::endl;
 
     initializeBalls();
+
+    std::chrono::steady_clock::time_point startTime =
+        std::chrono::steady_clock::now();
 
     while (true)
     {
         std::chrono::steady_clock::time_point currentTime =
             std::chrono::steady_clock::now();
+
         if (currentTime < mNextTick)
         {
             std::this_thread::sleep_until(mNextTick);
         }
-        mNextTick += tick_duration;
+
+        mNextTick = startTime +
+            std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                TICK_DURATION * static_cast<double>(++mTickCount));
 
         mFrameCount++;
 

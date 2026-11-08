@@ -1,12 +1,16 @@
 #pragma once
 
+#include <chrono>
+
 #include "Utility.hpp"
+
 
 inline constexpr long long SECONDS_IN_NS = 1000000000;
 inline constexpr double FRAMES_PER_SECOND = 30.0;
 inline constexpr double FRAMES_PER_SECOND_INVERTED = 1.0 / FRAMES_PER_SECOND;
 
-inline constexpr int TICK_DURATION_NS = static_cast<int>(SECONDS_IN_NS / FRAMES_PER_SECOND);
+inline constexpr std::chrono::duration<double> TICK_DURATION =
+    std::chrono::duration<double>(1.0 / FRAMES_PER_SECOND);
 
 inline constexpr double UPDATE_RATE_NS = SECONDS_IN_NS / FRAMES_PER_SECOND;
 inline constexpr double SLEEP_TIME_NS = 1.0 / (UPDATE_RATE_NS * 100.0);

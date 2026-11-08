@@ -16,6 +16,7 @@ private:
     std::vector<Ball> mBalls;
     std::chrono::steady_clock::time_point mNextTick =
         std::chrono::steady_clock::now();
+    std::uint64_t mTickCount = 0;
     int mFrameCount = 0;
     std::chrono::steady_clock::time_point mNextSecond =
         std::chrono::steady_clock::now() +
