@@ -135,7 +135,7 @@ void Engine::run()
         {
             DrawCircle(
                 static_cast<int>(ball.positionX()),
-                static_cast<int>(ball.positionY()),
+                MAX_Y - static_cast<int>(ball.positionY()),
                 ball.radius(),
                 BLUE);
         }
