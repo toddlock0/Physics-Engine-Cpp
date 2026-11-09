@@ -32,9 +32,8 @@ void Engine::initializeBalls()
         if (collides_with_existing == false)
         {
             mBalls.push_back(std::move(candidate_ball));
+            index++;
         }
-        
-        index++;
     }
 }
 
