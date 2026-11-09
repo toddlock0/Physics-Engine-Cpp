@@ -3,7 +3,8 @@
 enum CollisionType
 {
     BallToBall,
-    BallToWall,
+    BallToWallX,
+    BallToWallY,
     None
 };
 

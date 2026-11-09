@@ -9,13 +9,14 @@ public:
     Ball(int index, float positionX, float positionY, float velocityX,
          float velocityY, float radius);
 
-    void Move();
+    void Move(double time);
     void ApplyGravity();
+    void ApplyWallBounce(CollisionType collisionType);
 
 
     bool SimpleCollides(const Ball& other) const;
-    FutureCollision FutureCollides(const Ball& other) const;
-    FutureCollision WallCollides(const Ball& other) const;
+    FutureCollision FutureCollides(const Ball& other, double tickTimeRemaining) const;
+    FutureCollision WallCollides(double tickTimeRemaining) const;
 
     float positionX() const;
     float positionY() const;

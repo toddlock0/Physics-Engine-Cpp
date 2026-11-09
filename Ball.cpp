@@ -22,15 +22,27 @@ Ball::Ball(int index, float positionX, float positionY, float velocityX,
 {
 }
 
-void Ball::Move()
+void Ball::Move(double time)
 {
-    mPositionX += mVelocityX / FRAMES_PER_SECOND;
-    mPositionY += mVelocityY / FRAMES_PER_SECOND;
+    mPositionX += mVelocityX * time;
+    mPositionY += mVelocityY * time;
 }
 
 void Ball::ApplyGravity()
 {
     mVelocityY -= GRAVITY_ACCELERATION / FRAMES_PER_SECOND;
+}
+
+void Ball::ApplyWallBounce(CollisionType collisionType)
+{
+    if (collisionType == CollisionType::BallToWallX)
+    {
+        mVelocityX *= -0.8f;
+    }
+    else if (collisionType == CollisionType::BallToWallY)
+    {
+        mVelocityY *= -0.8f;
+    }
 }
 
 bool Ball::SimpleCollides(const Ball& other) const
@@ -42,16 +54,38 @@ bool Ball::SimpleCollides(const Ball& other) const
     return distanceSquared <= radiusSum * radiusSum;
 }
 
-FutureCollision Ball::FutureCollides(const Ball& other) const
+FutureCollision Ball::FutureCollides(const Ball& other, double collisionTimeNs) const
 {
     // Placeholder for future collision detection logic
-    return FutureCollision(-1.0, CollisionType::BallToBall, -1, -1); // No future collision
+    return FutureCollision(std::numeric_limits<double>::max(), CollisionType::BallToBall, -1, -1);
 }
 
-FutureCollision Ball::WallCollides(const Ball& other) const
+FutureCollision Ball::WallCollides(double tickTimeRemaining) const
 {
-    // Placeholder for future collision detection logic
-    return FutureCollision(-1.0, CollisionType::BallToWall, -1, -1); // No wall collision
+    float dx = mVelocityX * tickTimeRemaining;
+    float dy = mVelocityY * tickTimeRemaining;
+    float newPositionX = mPositionX + dx;
+    float newPositionY = mPositionY + dy;
+
+    if (newPositionX < MIN_X)
+    {
+
+        return FutureCollision(abs((mPositionX - MIN_X) / dx), CollisionType::BallToWallX, mIndex, -1);
+    }
+    else if (newPositionX > MAX_X)
+    {
+
+        return FutureCollision(abs((MAX_X - mPositionX) / dx), CollisionType::BallToWallX, mIndex, -1);
+    }
+    else if (newPositionY < MIN_Y)
+    {
+        return FutureCollision(abs((mPositionY - MAX_Y) / dy), CollisionType::BallToWallY, mIndex, -1);
+    }
+    else if (newPositionY > MAX_Y)
+    {
+        return FutureCollision(abs((MAX_Y - mPositionY) / dy), CollisionType::BallToWallY, mIndex, -1);
+    }
+    return FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 }
 
 float Ball::positionX() const

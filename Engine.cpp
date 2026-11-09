@@ -1,7 +1,9 @@
 #include "Constants.hpp"
+#include "Collision.hpp"
 #include "Engine.hpp"
 
 #include <iostream>
+#include <limits>
 #include <raylib.h>
 
 void Engine::initializeBalls()
@@ -36,6 +38,28 @@ void Engine::initializeBalls()
     }
 }
 
+FutureCollision Engine::findNextWallCollision(double tickTimeRemaining) const
+{
+    FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+
+    for (const auto& ball : mBalls)
+    {
+        FutureCollision collision = ball.WallCollides(tickTimeRemaining);
+        if (collision.mTime < earliestCollision.mTime)
+        {
+            earliestCollision = collision;
+        }
+    }
+
+    return earliestCollision;
+}
+
+FutureCollision Engine::findNextCollision(double tickTimeRemaining) const
+{
+    // Placeholder for future collision detection logic
+    return FutureCollision(std::numeric_limits<double>::max(), CollisionType::BallToBall, -1, -1); // No future collision
+}
+
 void Engine::run()
 {
     std::cout << "Hello, world!" << std::endl;
@@ -52,14 +76,47 @@ void Engine::run()
             break;
         }
 
-        for (auto& ball : mBalls)
+        // Apply gravity
+        for (Ball& ball : mBalls)
         {
-            ball.Move();
             ball.ApplyGravity();
         }
 
-        std::chrono::steady_clock::time_point currentTime =
-            std::chrono::steady_clock::now();
+        double collisionTime = 0;
+
+        // While there are collisions to resolve, resolve them 1 by 1 by:
+        // 1) Find time of first collision t1
+        // 2) Move all balls for time t1
+        // 3) Update velocities for the balls that just collided
+        while (collisionTime < TICK_DURATION_S)
+        {
+            const double tickTimeRemaining = TICK_DURATION_S - collisionTime;
+
+            // 1) Find time of first collision t1
+            FutureCollision earliestCollision = findNextWallCollision(tickTimeRemaining);
+
+            // If no collision, run until end of frame
+            if (earliestCollision.mType == CollisionType::None)
+            {
+                earliestCollision.mTime = TICK_DURATION_S - collisionTime;
+            }
+            collisionTime += earliestCollision.mTime;
+            
+            // 2) Move all balls for time t1
+            for (Ball& ball: mBalls)
+            {
+                ball.Move(earliestCollision.mTime);
+            }
+
+            // 3) Update velocities for the balls that just collided
+            if ((earliestCollision.mType == CollisionType::BallToWallX)
+                || (earliestCollision.mType == CollisionType::BallToWallY))
+            {
+                mBalls[earliestCollision.mBallIndex1].ApplyWallBounce(earliestCollision.mType);
+            }
+        }
+
+        std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
 
         if (currentTime < mNextTick)
         {
