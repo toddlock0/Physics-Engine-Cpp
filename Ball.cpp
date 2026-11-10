@@ -48,6 +48,34 @@ void Ball::ApplyWallBounce(CollisionType collisionType)
     }
 }
 
+void Ball::ApplyBallBounce(Ball& other)
+{
+    const double positionDifferenceX = mPositionX - other.mPositionX;
+    const double positionDifferenceY = mPositionY - other.mPositionY;
+    const double distance = std::hypot(positionDifferenceX, positionDifferenceY);
+    if (distance == 0.0)
+    {
+        return;
+    }
+
+    const double relativeVelocityX = mVelocityX - other.mVelocityX;
+    const double relativeVelocityY = mVelocityY - other.mVelocityY;
+    const double velocityComponentPerpendicularToTangent =
+        (relativeVelocityX * positionDifferenceX
+         + relativeVelocityY * positionDifferenceY) / distance;
+    const double normalizedPositionDifferenceX = positionDifferenceX / distance;
+    const double normalizedPositionDifferenceY = positionDifferenceY / distance;
+    const double velocityChangeX =
+        velocityComponentPerpendicularToTangent * normalizedPositionDifferenceX;
+    const double velocityChangeY =
+        velocityComponentPerpendicularToTangent * normalizedPositionDifferenceY;
+
+    mVelocityX -= static_cast<float>(velocityChangeX);
+    mVelocityY -= static_cast<float>(velocityChangeY);
+    other.mVelocityX += static_cast<float>(velocityChangeX);
+    other.mVelocityY += static_cast<float>(velocityChangeY);
+}
+
 bool Ball::SimpleCollides(const Ball& other) const
 {
     float dx = mPositionX - other.mPositionX;

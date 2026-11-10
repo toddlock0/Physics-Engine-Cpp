@@ -12,6 +12,7 @@ public:
     void Move(double time);
     void ApplyGravity();
     void ApplyWallBounce(CollisionType collisionType);
+    void ApplyBallBounce(Ball& other);
 
 
     bool SimpleCollides(const Ball& other) const;

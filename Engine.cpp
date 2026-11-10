@@ -53,10 +53,31 @@ FutureCollision Engine::findNextWallCollision(double tickTimeRemaining) const
     return earliestCollision;
 }
 
+FutureCollision Engine::findNextBallCollision(double tickTimeRemaining) const
+{
+    FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+
+    for (const auto& ball : mBalls)
+    {
+        for (const auto& otherBall : mBalls)
+        {
+            FutureCollision collision = ball.FutureCollides(otherBall, tickTimeRemaining);
+            if (collision.mTime < earliestCollision.mTime)
+            {
+                earliestCollision = collision;
+            }
+        }
+    }
+
+    return earliestCollision;
+}
+
 FutureCollision Engine::findNextCollision(double tickTimeRemaining) const
 {
-    // Placeholder for future collision detection logic
-    return FutureCollision(std::numeric_limits<double>::max(), CollisionType::BallToBall, -1, -1); // No future collision
+    FutureCollision nextWallCollision = findNextWallCollision(tickTimeRemaining);
+    FutureCollision nextBallCollision = findNextBallCollision(tickTimeRemaining);
+    return nextWallCollision.mTime < nextBallCollision.mTime ? nextWallCollision : nextBallCollision;
+
 }
 
 void Engine::run()
@@ -92,7 +113,7 @@ void Engine::run()
             const double tickTimeRemaining = TICK_DURATION_S - collisionTime;
 
             // 1) Find time of first collision t1
-            FutureCollision earliestCollision = findNextWallCollision(tickTimeRemaining);
+            FutureCollision earliestCollision = findNextCollision(tickTimeRemaining);
 
             // If no collision, run until end of frame
             if (earliestCollision.mType == CollisionType::None)
@@ -112,6 +133,10 @@ void Engine::run()
                 || (earliestCollision.mType == CollisionType::BallToWallY))
             {
                 mBalls[earliestCollision.mBallIndex1].ApplyWallBounce(earliestCollision.mType);
+            }
+            else if (earliestCollision.mType == CollisionType::BallToBall)
+            {
+                mBalls[earliestCollision.mBallIndex1].ApplyBallBounce(mBalls[earliestCollision.mBallIndex2]);
             }
         }
 
