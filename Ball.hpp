@@ -6,8 +6,8 @@ class Ball
 {
 public:
     explicit Ball(int index);
-    Ball(int index, float positionX, float positionY, float velocityX,
-         float velocityY, float radius);
+    Ball(int index, double positionX, double positionY, double velocityX,
+         double velocityY, double radius);
 
     void Move(double time);
     void ApplyGravity();
@@ -19,17 +19,17 @@ public:
     FutureCollision FutureCollides(const Ball& other, double tickTimeRemaining) const;
     FutureCollision WallCollides(double tickTimeRemaining) const;
 
-    float positionX() const;
-    float positionY() const;
-    float velocityX() const;
-    float velocityY() const;
-    float radius() const;
+    double positionX() const;
+    double positionY() const;
+    double velocityX() const;
+    double velocityY() const;
+    double radius() const;
 
 private:
     int mIndex;
-    float mPositionX;
-    float mPositionY;
-    float mVelocityX;
-    float mVelocityY;
-    float mRadius;
+    double mPositionX;
+    double mPositionY;
+    double mVelocityX;
+    double mVelocityY;
+    double mRadius;
 };

@@ -6,16 +6,16 @@
 
 Ball::Ball(int index)
     : mIndex(index),
-      mPositionX(Utility::RandomFloat(MIN_X + BALL_MAX_RADIUS, MAX_X - BALL_MAX_RADIUS)),
-      mPositionY(Utility::RandomFloat(MIN_Y + BALL_MAX_RADIUS, MAX_Y - BALL_MAX_RADIUS)),
-      mVelocityX(Utility::RandomFloat(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
-      mVelocityY(Utility::RandomFloat(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
-      mRadius(Utility::RandomFloat(BALL_MIN_RADIUS, BALL_MAX_RADIUS))
+      mPositionX(Utility::RandomDouble(MIN_X + BALL_MAX_RADIUS, MAX_X - BALL_MAX_RADIUS)),
+      mPositionY(Utility::RandomDouble(MIN_Y + BALL_MAX_RADIUS, MAX_Y - BALL_MAX_RADIUS)),
+      mVelocityX(Utility::RandomDouble(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
+      mVelocityY(Utility::RandomDouble(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
+      mRadius(Utility::RandomDouble(BALL_MIN_RADIUS, BALL_MAX_RADIUS))
 {
 }
 
-Ball::Ball(int index, float positionX, float positionY, float velocityX,
-           float velocityY, float radius)
+Ball::Ball(int index, double positionX, double positionY, double velocityX,
+           double velocityY, double radius)
     : mIndex(index),
       mPositionX(positionX),
       mPositionY(positionY),
@@ -40,11 +40,11 @@ void Ball::ApplyWallBounce(CollisionType collisionType)
 {
     if (collisionType == CollisionType::BallToWallX)
     {
-        mVelocityX *= -0.8f;
+        mVelocityX *= -0.8;
     }
     else if (collisionType == CollisionType::BallToWallY)
     {
-        mVelocityY *= -0.8f;
+        mVelocityY *= -0.8;
     }
 }
 
@@ -70,18 +70,18 @@ void Ball::ApplyBallBounce(Ball& other)
     const double velocityChangeY =
         velocityComponentPerpendicularToTangent * normalizedPositionDifferenceY;
 
-    mVelocityX -= static_cast<float>(velocityChangeX);
-    mVelocityY -= static_cast<float>(velocityChangeY);
-    other.mVelocityX += static_cast<float>(velocityChangeX);
-    other.mVelocityY += static_cast<float>(velocityChangeY);
+    mVelocityX -= velocityChangeX;
+    mVelocityY -= velocityChangeY;
+    other.mVelocityX += velocityChangeX;
+    other.mVelocityY += velocityChangeY;
 }
 
 bool Ball::SimpleCollides(const Ball& other) const
 {
-    float dx = mPositionX - other.mPositionX;
-    float dy = mPositionY - other.mPositionY;
-    float distanceSquared = dx * dx + dy * dy;
-    float radiusSum = mRadius + other.mRadius;
+    const double dx = mPositionX - other.mPositionX;
+    const double dy = mPositionY - other.mPositionY;
+    const double distanceSquared = dx * dx + dy * dy;
+    const double radiusSum = mRadius + other.mRadius;
     return distanceSquared <= radiusSum * radiusSum;
 }
 
@@ -122,16 +122,16 @@ FutureCollision Ball::FutureCollides(const Ball& other, double tickTimeRemaining
 
 FutureCollision Ball::WallCollides(double tickTimeRemaining) const
 {
-    float dx = mVelocityX * tickTimeRemaining;
-    float dy = mVelocityY * tickTimeRemaining;
-    float newPositionX = mPositionX + dx;
-    float newPositionY = mPositionY + dy;
+    const double dx = mVelocityX * tickTimeRemaining;
+    const double dy = mVelocityY * tickTimeRemaining;
+    const double newPositionX = mPositionX + dx;
+    const double newPositionY = mPositionY + dy;
 
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
     if (newPositionX - mRadius < MIN_X)
     {
-        float collisionTime = (MIN_X + mRadius - mPositionX) / mVelocityX;
+        const double collisionTime = (MIN_X + mRadius - mPositionX) / mVelocityX;
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallX, mIndex, -1);
@@ -139,7 +139,7 @@ FutureCollision Ball::WallCollides(double tickTimeRemaining) const
     }
     if (newPositionX + mRadius > MAX_X)
     {
-        float collisionTime = (MAX_X - mPositionX - mRadius) / mVelocityX;
+        const double collisionTime = (MAX_X - mPositionX - mRadius) / mVelocityX;
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallX, mIndex, -1);
@@ -147,7 +147,7 @@ FutureCollision Ball::WallCollides(double tickTimeRemaining) const
     }
     if (newPositionY - mRadius < MIN_Y)
     {
-        float collisionTime = (MIN_Y + mRadius - mPositionY) / mVelocityY;
+        const double collisionTime = (MIN_Y + mRadius - mPositionY) / mVelocityY;
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallY, mIndex, -1);
@@ -155,7 +155,7 @@ FutureCollision Ball::WallCollides(double tickTimeRemaining) const
     }
     if (newPositionY + mRadius > MAX_Y)
     {
-        float collisionTime = (MAX_Y - mPositionY - mRadius) / mVelocityY;
+        const double collisionTime = (MAX_Y - mPositionY - mRadius) / mVelocityY;
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallY, mIndex, -1);
@@ -164,27 +164,27 @@ FutureCollision Ball::WallCollides(double tickTimeRemaining) const
     return earliestCollision;
 }
 
-float Ball::positionX() const
+double Ball::positionX() const
 {
     return mPositionX;
 }
 
-float Ball::positionY() const
+double Ball::positionY() const
 {
     return mPositionY;
 }
 
-float Ball::velocityX() const
+double Ball::velocityX() const
 {
     return mVelocityX;
 }
 
-float Ball::velocityY() const
+double Ball::velocityY() const
 {
     return mVelocityY;
 }
 
-float Ball::radius() const
+double Ball::radius() const
 {
     return mRadius;
 }
