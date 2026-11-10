@@ -9,9 +9,9 @@
 class Engine
 {
 public:
-    FutureCollision findNextWallCollision(double tickTimeRemaining) const;
-    FutureCollision findNextBallCollision(double tickTimeRemaining) const;
-    FutureCollision findNextCollision(double tickTimeRemaining) const;
+    FutureCollision findNextWallCollision(const double tickTimeRemaining) const;
+    FutureCollision findNextBallCollision(const double tickTimeRemaining) const;
+    FutureCollision findNextCollision(const double tickTimeRemaining) const;
     void initializeBalls();
     void run();
 

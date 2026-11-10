@@ -37,7 +37,7 @@ void Engine::initializeBalls()
     }
 }
 
-FutureCollision Engine::findNextWallCollision(double tickTimeRemaining) const
+FutureCollision Engine::findNextWallCollision(const double tickTimeRemaining) const
 {
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
@@ -53,7 +53,7 @@ FutureCollision Engine::findNextWallCollision(double tickTimeRemaining) const
     return earliestCollision;
 }
 
-FutureCollision Engine::findNextBallCollision(double tickTimeRemaining) const
+FutureCollision Engine::findNextBallCollision(const double tickTimeRemaining) const
 {
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
@@ -72,7 +72,7 @@ FutureCollision Engine::findNextBallCollision(double tickTimeRemaining) const
     return earliestCollision;
 }
 
-FutureCollision Engine::findNextCollision(double tickTimeRemaining) const
+FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
 {
     FutureCollision nextWallCollision = findNextWallCollision(tickTimeRemaining);
     FutureCollision nextBallCollision = findNextBallCollision(tickTimeRemaining);

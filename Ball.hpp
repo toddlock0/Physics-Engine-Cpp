@@ -16,8 +16,8 @@ public:
 
 
     bool SimpleCollides(const Ball& other) const;
-    FutureCollision FutureCollides(const Ball& other, double tickTimeRemaining) const;
-    FutureCollision WallCollides(double tickTimeRemaining) const;
+    FutureCollision FutureCollides(const Ball& other, const double tickTimeRemaining) const;
+    FutureCollision WallCollides(const double tickTimeRemaining) const;
 
     double positionX() const;
     double positionY() const;

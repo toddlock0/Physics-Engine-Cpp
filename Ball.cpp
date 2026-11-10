@@ -85,7 +85,7 @@ bool Ball::SimpleCollides(const Ball& other) const
     return distanceSquared <= radiusSum * radiusSum;
 }
 
-FutureCollision Ball::FutureCollides(const Ball& other, double tickTimeRemaining) const
+FutureCollision Ball::FutureCollides(const Ball& other, const double tickTimeRemaining) const
 {
     const double relativePositionX = mPositionX - other.mPositionX;
     const double relativePositionY = mPositionY - other.mPositionY;
@@ -120,7 +120,7 @@ FutureCollision Ball::FutureCollides(const Ball& other, double tickTimeRemaining
     return FutureCollision(collisionTime, CollisionType::BallToBall, mIndex, other.mIndex);
 }
 
-FutureCollision Ball::WallCollides(double tickTimeRemaining) const
+FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
 {
     const double dx = mVelocityX * tickTimeRemaining;
     const double dy = mVelocityY * tickTimeRemaining;
