@@ -1,6 +1,9 @@
 #include "Constants.hpp"
 #include "Ball.hpp"
 
+#include <cmath>
+#include <limits>
+
 Ball::Ball(int index)
     : mIndex(index),
       mPositionX(Utility::RandomFloat(MIN_X + BALL_MAX_RADIUS, MAX_X - BALL_MAX_RADIUS)),
@@ -54,10 +57,39 @@ bool Ball::SimpleCollides(const Ball& other) const
     return distanceSquared <= radiusSum * radiusSum;
 }
 
-FutureCollision Ball::FutureCollides(const Ball& other, double collisionTimeNs) const
+FutureCollision Ball::FutureCollides(const Ball& other, double tickTimeRemaining) const
 {
-    // Placeholder for future collision detection logic
-    return FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+    const double relativePositionX = mPositionX - other.mPositionX;
+    const double relativePositionY = mPositionY - other.mPositionY;
+    const double relativeVelocityX = mVelocityX - other.mVelocityX;
+    const double relativeVelocityY = mVelocityY - other.mVelocityY;
+    const double combinedRadii = mRadius + other.mRadius;
+
+    const double a = relativeVelocityX * relativeVelocityX
+        + relativeVelocityY * relativeVelocityY;
+    if (a == 0.0)
+    {
+        return FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+    }
+
+    const double b = 2.0 * (relativePositionX * relativeVelocityX
+                            + relativePositionY * relativeVelocityY);
+    const double c = relativePositionX * relativePositionX
+                     + relativePositionY * relativePositionY
+                     - combinedRadii * combinedRadii;
+    const double discriminant = b * b - 4.0 * a * c;
+    if (discriminant < 0.0)
+    {
+        return FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+    }
+
+    const double collisionTime = (-b - std::sqrt(discriminant)) / (2.0 * a);
+    if ((collisionTime < 0.0) || (collisionTime > tickTimeRemaining))
+    {
+        return FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+    }
+
+    return FutureCollision(collisionTime, CollisionType::BallToBall, mIndex, other.mIndex);
 }
 
 FutureCollision Ball::WallCollides(double tickTimeRemaining) const
