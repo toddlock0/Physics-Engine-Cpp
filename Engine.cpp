@@ -81,8 +81,6 @@ FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
 
 void Engine::run()
 {
-    std::cout << "Hello, world!" << std::endl;
-
     initializeBalls();
 
     std::chrono::steady_clock::time_point startTime =
