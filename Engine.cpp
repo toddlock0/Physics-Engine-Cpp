@@ -57,11 +57,11 @@ FutureCollision Engine::findNextBallCollision(const double tickTimeRemaining) co
 {
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
-    for (const auto& ball : mBalls)
+    for (int i = 0; i < mBalls.size(); i++)
     {
-        for (const auto& otherBall : mBalls)
+        for (int p = i; p < mBalls.size(); p++)
         {
-            FutureCollision collision = ball.FutureCollides(otherBall, tickTimeRemaining);
+            FutureCollision collision = mBalls[i].FutureCollides(mBalls[p], tickTimeRemaining);
             if (collision.mTime < earliestCollision.mTime)
             {
                 earliestCollision = collision;
@@ -77,7 +77,6 @@ FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
     FutureCollision nextWallCollision = findNextWallCollision(tickTimeRemaining);
     FutureCollision nextBallCollision = findNextBallCollision(tickTimeRemaining);
     return nextWallCollision.mTime < nextBallCollision.mTime ? nextWallCollision : nextBallCollision;
-
 }
 
 void Engine::run()
