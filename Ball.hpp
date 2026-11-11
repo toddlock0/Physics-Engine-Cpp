@@ -2,6 +2,8 @@
 
 #include "Collision.hpp"
 
+#include <raylib.h>
+
 class Ball
 {
 public:
@@ -24,6 +26,7 @@ public:
     double velocityX() const;
     double velocityY() const;
     double radius() const;
+    Color color() const;
 
 private:
     int mIndex;
@@ -32,4 +35,5 @@ private:
     double mVelocityX;
     double mVelocityY;
     double mRadius;
+    Color mColor;
 };

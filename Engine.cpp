@@ -155,11 +155,17 @@ void Engine::run()
 
         for (const auto& ball : mBalls)
         {
+            const Vector2 center{
+                static_cast<float>(ball.positionX()),
+                static_cast<float>(MAX_Y - ball.positionY())};
+            const float radius = static_cast<float>(ball.radius());
+
             DrawCircle(
-                static_cast<int>(ball.positionX()),
-                static_cast<int>(MAX_Y - ball.positionY()),
-                static_cast<float>(ball.radius()),
-                BLUE);
+                static_cast<int>(center.x),
+                static_cast<int>(center.y),
+                radius,
+                ball.color());
+            DrawRing(center, radius - 2.0f, radius, 0.0f, 360.0f, 32, BLACK);
         }
 
         EndDrawing();
