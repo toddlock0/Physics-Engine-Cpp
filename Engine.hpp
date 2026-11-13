@@ -21,6 +21,7 @@ private:
         std::chrono::steady_clock::now();
     std::uint64_t mTickCount = 0;
     int mFrameCount = 0;
+    int mCollisionCount = 0;
     std::chrono::steady_clock::time_point mNextSecond =
         std::chrono::steady_clock::now() +
         std::chrono::duration_cast<std::chrono::steady_clock::duration>(

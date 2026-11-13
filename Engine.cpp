@@ -112,10 +112,12 @@ void Engine::run()
             if ((earliestCollision.mType == CollisionType::BallToWallX)
                 || (earliestCollision.mType == CollisionType::BallToWallY))
             {
+                mCollisionCount++;
                 mBalls[earliestCollision.mBallIndex1].ApplyWallBounce(earliestCollision.mType);
             }
             else if (earliestCollision.mType == CollisionType::BallToBall)
             {
+                mCollisionCount++;
                 mBalls[earliestCollision.mBallIndex1].ApplyBallBounce(mBalls[earliestCollision.mBallIndex2]);
             }
         }
@@ -156,8 +158,9 @@ void Engine::run()
         currentTime = std::chrono::steady_clock::now();
         if (currentTime >= mNextSecond)
         {
-            std::cout << "FPS: " << mFrameCount << std::endl;
+            std::cout << "FPS: " << mFrameCount << ", Collisions: " << mCollisionCount << std::endl;
             mFrameCount = 0;
+            mCollisionCount = 0;
             mNextSecond += std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                 std::chrono::seconds(1));
         }
