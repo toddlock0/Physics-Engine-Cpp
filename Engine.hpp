@@ -9,14 +9,14 @@
 class Engine
 {
 public:
-    FutureCollision findNextWallCollision(const double tickTimeRemaining) const;
-    FutureCollision findNextBallCollision(const double tickTimeRemaining) const;
     FutureCollision findNextCollision(const double tickTimeRemaining) const;
     void initializeBalls();
     void run();
 
 private:
     std::vector<Ball> mBalls;
+    bool mClicked = false;
+    Vector2 mMousePosition;
     std::chrono::steady_clock::time_point mNextTick =
         std::chrono::steady_clock::now();
     std::uint64_t mTickCount = 0;

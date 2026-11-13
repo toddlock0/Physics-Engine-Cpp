@@ -37,23 +37,7 @@ void Engine::initializeBalls()
     }
 }
 
-FutureCollision Engine::findNextWallCollision(const double tickTimeRemaining) const
-{
-    FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
-
-    for (const auto& ball : mBalls)
-    {
-        FutureCollision collision = ball.WallCollides(tickTimeRemaining);
-        if (collision.mTime < earliestCollision.mTime)
-        {
-            earliestCollision = collision;
-        }
-    }
-
-    return earliestCollision;
-}
-
-FutureCollision Engine::findNextBallCollision(const double tickTimeRemaining) const
+FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
 {
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
@@ -61,22 +45,21 @@ FutureCollision Engine::findNextBallCollision(const double tickTimeRemaining) co
     {
         for (int p = i; p < mBalls.size(); p++)
         {
-            FutureCollision collision = mBalls[i].FutureCollides(mBalls[p], tickTimeRemaining);
-            if (collision.mTime < earliestCollision.mTime)
+            FutureCollision wallCollision = mBalls[i].WallCollides(tickTimeRemaining);
+            if (wallCollision.mTime < earliestCollision.mTime)
             {
-                earliestCollision = collision;
+                earliestCollision = wallCollision;
+            }
+
+            FutureCollision ballCollision = mBalls[i].FutureCollides(mBalls[p], tickTimeRemaining);
+            if (ballCollision.mTime < earliestCollision.mTime)
+            {
+                earliestCollision = ballCollision;
             }
         }
     }
 
     return earliestCollision;
-}
-
-FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
-{
-    FutureCollision nextWallCollision = findNextWallCollision(tickTimeRemaining);
-    FutureCollision nextBallCollision = findNextBallCollision(tickTimeRemaining);
-    return nextWallCollision.mTime < nextBallCollision.mTime ? nextWallCollision : nextBallCollision;
 }
 
 void Engine::run()
