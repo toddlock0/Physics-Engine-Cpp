@@ -11,7 +11,8 @@ class Engine
 public:
     Engine();
 
-   FutureCollision findNextCollision(const double tickTimeRemaining) const;
+    FutureCollision findNextCollisionInSector(const int sectorX, const int sectorY, const double tickTimeRemaining) const;
+    FutureCollision findNextCollision(const double tickTimeRemaining) const;
 
     void BuildSectorMap();
     void initializeBalls();

@@ -44,24 +44,48 @@ Engine::Engine()
     }
 }
 
+FutureCollision Engine::findNextCollisionInSector(const int sectorX, const int sectorY, const double tickTimeRemaining) const
+{
+    FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+
+    for (int i = 0; i < mSectorMap[sectorX][sectorY].size(); i++)
+    {
+        for (int p = i + 1; p < mSectorMap[sectorX][sectorY].size(); p++)
+        {
+            FutureCollision ballCollision = mBalls[mSectorMap[sectorX][sectorY][i]].FutureCollides(mBalls[mSectorMap[sectorX][sectorY][p]], tickTimeRemaining);
+            if (ballCollision.mTime < earliestCollision.mTime)
+            {
+                earliestCollision = ballCollision;
+            }
+        }
+    }
+
+    return earliestCollision;
+}
+
 FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
 {
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
-    for (int i = 0; i < mBalls.size(); i++)
+    // Find earliest wall collision
+    for (const auto& ball : mBalls)
     {
-        for (int p = i + 1; p < mBalls.size(); p++)
+        FutureCollision wallCollision = ball.WallCollides(tickTimeRemaining);
+        if (wallCollision.mTime < earliestCollision.mTime)
         {
-            FutureCollision wallCollision = mBalls[i].WallCollides(tickTimeRemaining);
-            if (wallCollision.mTime < earliestCollision.mTime)
-            {
-                earliestCollision = wallCollision;
-            }
+            earliestCollision = wallCollision;
+        }
+    }
 
-            FutureCollision ballCollision = mBalls[i].FutureCollides(mBalls[p], tickTimeRemaining);
-            if (ballCollision.mTime < earliestCollision.mTime)
+    // Find earliest collision in each sector
+    for (int sectorX = 0; sectorX < NUMBER_X_SEARCH_SECTORS; sectorX++)
+    {
+        for (int sectorY = 0; sectorY < NUMBER_Y_SEARCH_SECTORS; sectorY++)
+        {
+            FutureCollision earliestSectorCollision = findNextCollisionInSector(sectorX, sectorY, tickTimeRemaining);
+            if (earliestSectorCollision.mTime < earliestCollision.mTime)
             {
-                earliestCollision = ballCollision;
+                earliestCollision = earliestSectorCollision;
             }
         }
     }
