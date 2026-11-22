@@ -21,6 +21,7 @@ public:
     FutureCollision FutureCollides(const Ball& other, const double tickTimeRemaining) const;
     FutureCollision WallCollides(const double tickTimeRemaining) const;
 
+    int index() const;
     double positionX() const;
     double positionY() const;
     double velocityX() const;

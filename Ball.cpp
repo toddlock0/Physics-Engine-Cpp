@@ -166,6 +166,11 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
     return earliestCollision;
 }
 
+int Ball::index() const
+{
+    return mIndex;
+}
+
 double Ball::positionX() const
 {
     return mPositionX;

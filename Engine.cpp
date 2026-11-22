@@ -50,7 +50,7 @@ FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
 
     for (int i = 0; i < mBalls.size(); i++)
     {
-        for (int p = i; p < mBalls.size(); p++)
+        for (int p = i + 1; p < mBalls.size(); p++)
         {
             FutureCollision wallCollision = mBalls[i].WallCollides(tickTimeRemaining);
             if (wallCollision.mTime < earliestCollision.mTime)
@@ -77,6 +77,27 @@ void Engine::BuildSectorMap()
         for (auto& sector : row)
         {
             sector.clear();
+        }
+    }
+
+    // Add each ball to every sector it could possibly collide with
+    for (const auto& ball : mBalls)
+    {
+        const int ballXIndex = static_cast<int>(ball.positionX() / SECTOR_SIZE_X);
+        const int ballYIndex = static_cast<int>(ball.positionY() / SECTOR_SIZE_Y);
+
+        const int ballXMinIndex = std::max(ballXIndex - 1, 0);
+        const int ballYMinIndex = std::max(ballYIndex - 1, 0);
+
+        const int ballXMaxIndex = std::min(ballXIndex + 1, NUMBER_X_SEARCH_SECTORS - 1);
+        const int ballYMaxIndex = std::min(ballYIndex + 1, NUMBER_Y_SEARCH_SECTORS - 1);
+        
+        for (int sectorX = ballXMinIndex; sectorX <= ballXMaxIndex; sectorX++)
+        {
+            for (int sectorY = ballYMinIndex; sectorY <= ballYMaxIndex; sectorY++)
+            {
+                mSectorMap[sectorX][sectorY].push_back(ball.index());
+            }
         }
     }
 }

@@ -33,3 +33,6 @@ inline constexpr double BALL_START_MAX_SPEED = 50.0;
 inline constexpr int NUMBER_X_SEARCH_SECTORS = Utility::CeilDivide(MAX_X, BALL_MAX_RADIUS);
 inline constexpr int NUMBER_Y_SEARCH_SECTORS = Utility::CeilDivide(MAX_Y, BALL_MAX_RADIUS);
 
+inline constexpr double SECTOR_SIZE_X = BALL_MAX_RADIUS;
+inline constexpr double SECTOR_SIZE_Y = BALL_MAX_RADIUS;
+
