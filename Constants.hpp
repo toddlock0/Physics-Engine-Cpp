@@ -25,16 +25,11 @@ inline constexpr double MAX_X = 1200.0;
 inline constexpr double MIN_Y = 0.0;
 inline constexpr double MAX_Y = 800.0;
 
-inline constexpr int NUMBER_COLLISION_THREADS = 4;
-inline constexpr int NUMBER_X_SEARCH_SECTORS = 4;
-inline constexpr int NUMBER_Y_SEARCH_SECTORS = 4;
-
-inline constexpr int NUMBER_X_SECTORS_PER_THREAD =
-    Utility::CeilDivide(NUMBER_X_SEARCH_SECTORS, NUMBER_COLLISION_THREADS);
-inline constexpr int NUMBER_Y_SECTORS_PER_THREAD =
-    Utility::CeilDivide(NUMBER_Y_SEARCH_SECTORS, NUMBER_COLLISION_THREADS);
-
 inline constexpr double BALL_MIN_RADIUS = 10.0;
 inline constexpr double BALL_MAX_RADIUS = 40.0;
 inline constexpr double BALL_COMBINED_MAX_RADIUS = BALL_MAX_RADIUS * 2.0;
 inline constexpr double BALL_START_MAX_SPEED = 50.0;
+
+inline constexpr int NUMBER_X_SEARCH_SECTORS = Utility::CeilDivide(MAX_X, BALL_MAX_RADIUS);
+inline constexpr int NUMBER_Y_SEARCH_SECTORS = Utility::CeilDivide(MAX_Y, BALL_MAX_RADIUS);
+

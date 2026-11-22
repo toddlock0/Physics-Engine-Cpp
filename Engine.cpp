@@ -6,8 +6,15 @@
 #include <limits>
 #include <raylib.h>
 
-void Engine::initializeBalls()
+Engine::Engine()
 {
+    // Reserve memory for sector map
+    mSectorMap.resize(NUMBER_X_SEARCH_SECTORS);
+    for (auto& xSector : mSectorMap)
+    {
+        xSector.resize(NUMBER_Y_SEARCH_SECTORS);
+    }
+
     int index = 0;
 
     // Reserve enough memory for all the balls we will need to create
@@ -62,10 +69,20 @@ FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
     return earliestCollision;
 }
 
+void Engine::BuildSectorMap()
+{
+    // Empty the sector map
+    for (auto& row : mSectorMap)
+    {
+        for (auto& sector : row)
+        {
+            sector.clear();
+        }
+    }
+}
+
 void Engine::run()
 {
-    initializeBalls();
-
     std::chrono::steady_clock::time_point startTime =
         std::chrono::steady_clock::now();
 
@@ -90,6 +107,9 @@ void Engine::run()
         // 3) Update velocities for the balls that just collided
         while (collisionTime < TICK_DURATION_S)
         {
+            // Build map of all balls that could possibly collide with each sector
+            BuildSectorMap();
+
             const double tickTimeRemaining = TICK_DURATION_S - collisionTime;
 
             // 1) Find time of first collision t1
