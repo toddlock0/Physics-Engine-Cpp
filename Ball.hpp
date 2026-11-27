@@ -16,6 +16,7 @@ public:
     void ApplyGravityField(const Vector2& mousePosition);
     void ApplyWallBounce(CollisionType collisionType);
     void ApplyBallBounce(Ball& other);
+    void ApplyMouseFlick(double mousePositionX, double mousePositionY);
 
     double EuclideanDistance(double x, double y) const;
 

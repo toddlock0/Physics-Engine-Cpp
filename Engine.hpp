@@ -24,6 +24,7 @@ private:
     std::vector<std::vector<std::vector<int>>> mSectorMap;
     bool mMouseClicked = false;
     Vector2 mMousePosition{};
+    int mBallCurrentlyFlicking = -1;
     std::chrono::steady_clock::time_point mNextTick =
         std::chrono::steady_clock::now();
     std::uint64_t mTickCount = 0;

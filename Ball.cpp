@@ -92,6 +92,28 @@ void Ball::ApplyBallBounce(Ball& other)
     other.mVelocityY += velocityChangeY;
 }
 
+void Ball::ApplyMouseFlick(double mousePositionX, double mousePositionY)
+{
+    const double differenceX = mPositionX - mousePositionX;
+    const double differenceY = mPositionY - mousePositionY;
+    const double distance = std::hypot(differenceX, differenceY);
+
+    if (distance == 0.0)
+    {
+        return;
+    }
+
+    const double volume = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
+    const double mass = BALL_DENSITY * volume;
+
+    const double directionX = differenceX / distance;
+    const double directionY = differenceY / distance;
+
+    const double impulse = CLICK_IMPULSE_N;
+    mVelocityX += (impulse * directionX) / mass;
+    mVelocityY += (impulse * directionY) / mass;
+}
+
 double Ball::EuclideanDistance(const double x, const double y) const
 {
     const double positionDifferenceX = mPositionX - x;

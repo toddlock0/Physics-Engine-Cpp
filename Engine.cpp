@@ -163,7 +163,20 @@ void Engine::run()
 
         mMousePosition = GetMousePosition();
         mMousePosition.y = MAX_Y - mMousePosition.y;
-        mMouseClicked = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+
+        bool mouseClickedNow = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+        if (mMouseClicked == true && mouseClickedNow == false)
+        { 
+            std::cout << "Flicking ball " << mBallCurrentlyFlicking
+                      << " toward mouse " << mMousePosition.x << ", " << mMousePosition.y << std::endl;;
+            mBalls[mBallCurrentlyFlicking].ApplyMouseFlick(mMousePosition.x, mMousePosition.y);
+            mBallCurrentlyFlicking = -1;
+        }
+        else if (mMouseClicked == false && mouseClickedNow == true)
+        {
+            mBallCurrentlyFlicking = FindClosestBallToMouse();
+        }
+        mMouseClicked = mouseClickedNow;
 
         double collisionTime = 0;
 
