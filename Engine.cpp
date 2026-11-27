@@ -2,9 +2,15 @@
 #include "Collision.hpp"
 #include "Engine.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <limits>
 #include <raylib.h>
+
+namespace
+{
+constexpr int SECTOR_SEARCH_CHUNK_SIZE = 4;
+}
 
 Engine::Engine()
 {
@@ -42,6 +48,53 @@ Engine::Engine()
             index++;
         }
     }
+
+    const int sectorCount = NUMBER_X_SEARCH_SECTORS * NUMBER_Y_SEARCH_SECTORS;
+    const unsigned int availableThreads = std::thread::hardware_concurrency();
+    const std::size_t workerCount = std::min(
+        static_cast<std::size_t>(std::max(1u, availableThreads)),
+        static_cast<std::size_t>(sectorCount));
+
+    mWorkerBestCollisions.assign(
+        workerCount,
+        FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1));
+    mWorkerBestSectorIndices.assign(workerCount, -1);
+    mSectorWorkers.reserve(workerCount);
+
+    try
+    {
+        for (std::size_t workerIndex = 0; workerIndex < workerCount; workerIndex++)
+        {
+            mSectorWorkers.emplace_back(&Engine::sectorSearchWorker, this, workerIndex);
+        }
+    }
+    catch (...)
+    {
+        {
+            std::lock_guard<std::mutex> lock(mSectorSearchMutex);
+            mStopSectorWorkers = true;
+        }
+        mSectorSearchWorkAvailable.notify_all();
+        for (std::thread& worker : mSectorWorkers)
+        {
+            worker.join();
+        }
+        throw;
+    }
+}
+
+Engine::~Engine()
+{
+    {
+        std::lock_guard<std::mutex> lock(mSectorSearchMutex);
+        mStopSectorWorkers = true;
+    }
+    mSectorSearchWorkAvailable.notify_all();
+
+    for (std::thread& worker : mSectorWorkers)
+    {
+        worker.join();
+    }
 }
 
 FutureCollision Engine::findNextCollisionInSector(const int sectorX, const int sectorY, const double tickTimeRemaining) const
@@ -63,7 +116,7 @@ FutureCollision Engine::findNextCollisionInSector(const int sectorX, const int s
     return earliestCollision;
 }
 
-FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
+FutureCollision Engine::findNextCollision(const double tickTimeRemaining)
 {
     FutureCollision earliestCollision = FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
 
@@ -77,20 +130,105 @@ FutureCollision Engine::findNextCollision(const double tickTimeRemaining) const
         }
     }
 
-    // Find earliest collision in each sector
-    for (int sectorX = 0; sectorX < NUMBER_X_SEARCH_SECTORS; sectorX++)
     {
-        for (int sectorY = 0; sectorY < NUMBER_Y_SEARCH_SECTORS; sectorY++)
+        std::lock_guard<std::mutex> lock(mSectorSearchMutex);
+        mSectorSearchTimeRemaining = tickTimeRemaining;
+        mCompletedSectorWorkers = 0;
+        mNextSector.store(0, std::memory_order_relaxed);
+        ++mSectorSearchGeneration;
+    }
+    mSectorSearchWorkAvailable.notify_all();
+
+    {
+        std::unique_lock<std::mutex> lock(mSectorSearchMutex);
+        mSectorSearchComplete.wait(lock, [this]
         {
-            FutureCollision earliestSectorCollision = findNextCollisionInSector(sectorX, sectorY, tickTimeRemaining);
-            if (earliestSectorCollision.mTime < earliestCollision.mTime)
+            return mCompletedSectorWorkers == mSectorWorkers.size();
+        });
+    }
+
+    int earliestSectorIndex = NUMBER_X_SEARCH_SECTORS * NUMBER_Y_SEARCH_SECTORS;
+    for (std::size_t workerIndex = 0; workerIndex < mWorkerBestCollisions.size(); workerIndex++)
+    {
+        const FutureCollision& sectorCollision = mWorkerBestCollisions[workerIndex];
+        const int sectorIndex = mWorkerBestSectorIndices[workerIndex];
+        if ((sectorCollision.mTime < earliestCollision.mTime)
+            || ((sectorCollision.mTime == earliestCollision.mTime)
+                && (sectorCollision.mType == CollisionType::BallToBall)
+                && (earliestCollision.mType == CollisionType::BallToBall)
+                && (sectorIndex < earliestSectorIndex)))
+        {
+            earliestCollision = sectorCollision;
+            earliestSectorIndex = sectorIndex;
+        }
+    }
+    return earliestCollision;
+}
+
+void Engine::sectorSearchWorker(const std::size_t workerIndex)
+{
+    std::size_t observedGeneration = 0;
+
+    while (true)
+    {
+        double tickTimeRemaining = 0.0;
+        {
+            std::unique_lock<std::mutex> lock(mSectorSearchMutex);
+            mSectorSearchWorkAvailable.wait(lock, [this, observedGeneration]
             {
-                earliestCollision = earliestSectorCollision;
+                return mStopSectorWorkers || (mSectorSearchGeneration != observedGeneration);
+            });
+
+            if (mStopSectorWorkers)
+            {
+                return;
+            }
+
+            observedGeneration = mSectorSearchGeneration;
+            tickTimeRemaining = mSectorSearchTimeRemaining;
+        }
+
+        FutureCollision earliestSectorCollision =
+            FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+        int earliestSectorIndex = -1;
+
+        int sectorIndex = mNextSector.fetch_add(SECTOR_SEARCH_CHUNK_SIZE, std::memory_order_relaxed);
+        const int sectorCount = NUMBER_X_SEARCH_SECTORS * NUMBER_Y_SEARCH_SECTORS;
+        while (sectorIndex < sectorCount)
+        {
+            const int chunkEnd = std::min(sectorIndex + SECTOR_SEARCH_CHUNK_SIZE, sectorCount);
+            for (int currentSector = sectorIndex; currentSector < chunkEnd; currentSector++)
+            {
+                const int sectorX = currentSector / NUMBER_Y_SEARCH_SECTORS;
+                const int sectorY = currentSector % NUMBER_Y_SEARCH_SECTORS;
+                const FutureCollision sectorCollision =
+                    findNextCollisionInSector(sectorX, sectorY, tickTimeRemaining);
+
+                if ((sectorCollision.mTime < earliestSectorCollision.mTime)
+                    || ((sectorCollision.mTime == earliestSectorCollision.mTime)
+                        && (sectorCollision.mType == CollisionType::BallToBall)
+                        && (currentSector < earliestSectorIndex)))
+                {
+                    earliestSectorCollision = sectorCollision;
+                    earliestSectorIndex = currentSector;
+                }
+            }
+
+            sectorIndex = mNextSector.fetch_add(
+                SECTOR_SEARCH_CHUNK_SIZE, std::memory_order_relaxed);
+        }
+
+        {
+            std::lock_guard<std::mutex> lock(mSectorSearchMutex);
+            mWorkerBestCollisions[workerIndex] = earliestSectorCollision;
+            mWorkerBestSectorIndices[workerIndex] = earliestSectorIndex;
+            ++mCompletedSectorWorkers;
+            if (mCompletedSectorWorkers == mSectorWorkers.size())
+            {
+                mSectorSearchComplete.notify_one();
             }
         }
     }
-
-    return earliestCollision;
 }
 
 void Engine::BuildSectorMap()
