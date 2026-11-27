@@ -41,10 +41,9 @@ inline Color RandomColor()
     case 8: return PURPLE;
     case 9: return VIOLET;
     case 10: return DARKPURPLE;
-    case 11: return YELLOW;
-    case 12: return GOLD;
-    case 13: return ORANGE;
-    case 14: return PINK;
+    case 11: return GOLD;
+    case 12: return ORANGE;
+    case 13: return PINK;
     default: return MAGENTA;
     }
 }

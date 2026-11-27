@@ -13,6 +13,7 @@ public:
 
     FutureCollision findNextCollisionInSector(const int sectorX, const int sectorY, const double tickTimeRemaining) const;
     FutureCollision findNextCollision(const double tickTimeRemaining) const;
+    int FindClosestBallToMouse() const;
 
     void BuildSectorMap();
     void initializeBalls();

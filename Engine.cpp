@@ -126,6 +126,29 @@ void Engine::BuildSectorMap()
     }
 }
 
+int Engine::FindClosestBallToMouse() const
+{
+    if (mBalls.empty())
+    {
+        return -1;
+    }
+
+    int closestBallIndex = mBalls.front().index();
+    double closestBallDistance = mBalls.front().EuclideanDistance(mMousePosition.x, mMousePosition.y);
+
+    for (const auto& ball : mBalls)
+    {
+        const double ballDistance = ball.EuclideanDistance(mMousePosition.x, mMousePosition.y);
+        if (ballDistance < closestBallDistance)
+        {
+            closestBallIndex = ball.index();
+            closestBallDistance = ballDistance;
+        }
+    }
+
+    return closestBallIndex;
+}
+
 void Engine::run()
 {
     std::chrono::steady_clock::time_point startTime =
@@ -215,8 +238,10 @@ void Engine::run()
 
         mFrameCount++;
 
+        const int closestBallIndex = FindClosestBallToMouse();
+
         BeginDrawing();
-        ClearBackground(RAYWHITE);
+        ClearBackground(YELLOW);
 
         for (const auto& ball : mBalls)
         {
@@ -230,7 +255,11 @@ void Engine::run()
                 static_cast<int>(center.y),
                 radius,
                 ball.color());
-            DrawRing(center, radius - 2.0f, radius, 0.0f, 360.0f, 32, BLACK);
+
+            Color borderColor = ball.index() == closestBallIndex ? WHITE : BLACK;
+            float borderWidth = ball.index() == closestBallIndex ? 3.0f : 2.0f;
+
+            DrawRing(center, radius - borderWidth, radius + borderWidth, 0.0f, 360.0f, 32, borderColor);
         }
 
         EndDrawing();
