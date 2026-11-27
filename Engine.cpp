@@ -142,17 +142,24 @@ void Engine::run()
         mMousePosition.y = MAX_Y - mMousePosition.y;
         mMouseClicked = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
 
-        // Apply gravity and click spring
-        for (Ball& ball : mBalls)
+        double collisionTime = 0;
+
+        if (mMouseClicked == false)
         {
-            ball.ApplyGravity();
-            if (mMouseClicked)
+            // Apply gravity and click spring
+            for (Ball& ball : mBalls)
             {
-                ball.ApplyGravityField(mMousePosition);
+                ball.ApplyGravity();
+                if (mMouseClicked)
+                {
+                    ball.ApplyGravityField(mMousePosition);
+                }
             }
         }
-
-        double collisionTime = 0;
+        else
+        {
+            collisionTime = TICK_DURATION_S;
+        }
 
         // While there are collisions to resolve, resolve them 1 by 1 by:
         // 1) Find time of first collision t1
@@ -174,7 +181,7 @@ void Engine::run()
                 earliestCollision.mTime = TICK_DURATION_S - collisionTime;
             }
             collisionTime += earliestCollision.mTime;
-            
+
             // 2) Move all balls for time t1
             for (Ball& ball: mBalls)
             {

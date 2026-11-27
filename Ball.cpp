@@ -160,7 +160,7 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallX, mIndex, -1);
         }
     }
-    if (newPositionX + mRadius > MAX_X)
+    else if (newPositionX + mRadius > MAX_X)
     {
         const double collisionTime = (MAX_X - mPositionX - mRadius) / mVelocityX;
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
@@ -176,7 +176,7 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallY, mIndex, -1);
         }
     }
-    if (newPositionY + mRadius > MAX_Y)
+    else if (newPositionY + mRadius > MAX_Y)
     {
         const double collisionTime = (MAX_Y - mPositionY - mRadius) / mVelocityY;
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
