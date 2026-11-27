@@ -18,7 +18,7 @@ inline constexpr double SLEEP_TIME_NS = 1.0 / (UPDATE_RATE_NS * 100.0);
 inline constexpr double GRAVITY_SCALE_FACTOR = 40.0;
 inline constexpr double GRAVITY_ACCELERATION = -9.81 * GRAVITY_SCALE_FACTOR;
 
-inline constexpr int NUMBER_BALLS = 10;
+inline constexpr int NUMBER_BALLS = 100;
 
 inline constexpr double MIN_X = 0.0;
 inline constexpr double MAX_X = 1200.0;

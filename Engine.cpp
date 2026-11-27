@@ -251,8 +251,6 @@ void Engine::run()
 
         mFrameCount++;
 
-        const int closestBallIndex = FindClosestBallToMouse();
-
         BeginDrawing();
         ClearBackground(YELLOW);
 
@@ -269,10 +267,22 @@ void Engine::run()
                 radius,
                 ball.color());
 
-            Color borderColor = ball.index() == closestBallIndex ? WHITE : BLACK;
-            float borderWidth = ball.index() == closestBallIndex ? 3.0f : 2.0f;
+            Color borderColor = ball.index() == mBallCurrentlyFlicking ? WHITE : BLACK;
+            float borderWidth = ball.index() == mBallCurrentlyFlicking ? 3.0f : 2.0f;
 
             DrawRing(center, radius - borderWidth, radius + borderWidth, 0.0f, 360.0f, 32, borderColor);
+        }
+
+        if (mMouseClicked)
+        {
+            const Vector2 center{
+                static_cast<float>(mBalls[mBallCurrentlyFlicking].positionX()),
+                static_cast<float>(MAX_Y - mBalls[mBallCurrentlyFlicking].positionY())};
+            const Vector2 mouseScreen{
+                static_cast<float>(mMousePosition.x),
+                static_cast<float>(MAX_Y - mMousePosition.y)
+            };
+            DrawLineEx(center, mouseScreen, 4.0f, WHITE);
         }
 
         EndDrawing();
