@@ -13,9 +13,11 @@ public:
 
     void Move(double time);
     void ApplyGravity();
+    void ApplyGravityField(const Vector2& mousePosition);
     void ApplyWallBounce(CollisionType collisionType);
     void ApplyBallBounce(Ball& other);
 
+    double EuclideanDistance(double x, double y) const;
 
     bool SimpleCollides(const Ball& other) const;
     FutureCollision FutureCollides(const Ball& other, const double tickTimeRemaining) const;

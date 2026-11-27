@@ -38,6 +38,20 @@ void Ball::ApplyGravity()
     mVelocityY += GRAVITY_ACCELERATION / FRAMES_PER_SECOND;
 }
 
+void Ball::ApplyGravityField(const Vector2& mousePosition)
+{
+    const double distance = EuclideanDistance(mousePosition.x, mousePosition.y);
+    const double volume_3d = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
+    const double mass = BALL_DENSITY * volume_3d;
+    const double force = ((CLICK_GRAVITY_SPRING_CONSTANT * distance) / mass);
+    const double angle_radians = Utility::AngleHorizon(mPositionX, mPositionY, mousePosition.x, mousePosition.y);
+    const double force_x = force * std::cos(angle_radians);
+    const double force_y = force * std::sin(angle_radians);
+
+    mVelocityX += force_x / FRAMES_PER_SECOND;
+    mVelocityY += force_y / FRAMES_PER_SECOND;
+}
+
 void Ball::ApplyWallBounce(CollisionType collisionType)
 {
     if (collisionType == CollisionType::BallToWallX)
@@ -54,7 +68,7 @@ void Ball::ApplyBallBounce(Ball& other)
 {
     const double positionDifferenceX = mPositionX - other.mPositionX;
     const double positionDifferenceY = mPositionY - other.mPositionY;
-    const double distance = std::hypot(positionDifferenceX, positionDifferenceY);
+    const double distance = EuclideanDistance(other.mPositionX, other.mPositionY);
     if (distance == 0.0)
     {
         return;
@@ -76,6 +90,13 @@ void Ball::ApplyBallBounce(Ball& other)
     mVelocityY -= velocityChangeY;
     other.mVelocityX += velocityChangeX;
     other.mVelocityY += velocityChangeY;
+}
+
+double Ball::EuclideanDistance(const double x, const double y) const
+{
+    const double positionDifferenceX = mPositionX - x;
+    const double positionDifferenceY = mPositionY - y;
+    return std::hypot(positionDifferenceX, positionDifferenceY);
 }
 
 bool Ball::SimpleCollides(const Ball& other) const

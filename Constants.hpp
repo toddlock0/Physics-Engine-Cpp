@@ -25,6 +25,8 @@ inline constexpr double MAX_X = 1200.0;
 inline constexpr double MIN_Y = 0.0;
 inline constexpr double MAX_Y = 800.0;
 
+inline constexpr double BALL_DENSITY = 1000.0;
+
 inline constexpr double BALL_MIN_RADIUS = 10.0;
 inline constexpr double BALL_MAX_RADIUS = 40.0;
 inline constexpr double BALL_COMBINED_MAX_RADIUS = BALL_MAX_RADIUS * 2.0;
@@ -36,3 +38,5 @@ inline constexpr int NUMBER_Y_SEARCH_SECTORS = Utility::CeilDivide(MAX_Y, BALL_M
 inline constexpr double SECTOR_SIZE_X = BALL_MAX_RADIUS;
 inline constexpr double SECTOR_SIZE_Y = BALL_MAX_RADIUS;
 
+inline constexpr double CLICK_GRAVITY_SPRING_CONSTANT = 100000000.0;
+inline constexpr double PI_DOUBLE = 3.14159265358979323846;

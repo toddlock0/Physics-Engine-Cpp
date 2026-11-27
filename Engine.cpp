@@ -138,10 +138,18 @@ void Engine::run()
             break;
         }
 
-        // Apply gravity
+        mMousePosition = GetMousePosition();
+        mMousePosition.y = MAX_Y - mMousePosition.y;
+        mMouseClicked = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+
+        // Apply gravity and click spring
         for (Ball& ball : mBalls)
         {
             ball.ApplyGravity();
+            if (mMouseClicked)
+            {
+                ball.ApplyGravityField(mMousePosition);
+            }
         }
 
         double collisionTime = 0;

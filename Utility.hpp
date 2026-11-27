@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <raylib.h>
 
 #include <random>
@@ -10,6 +11,11 @@ namespace Utility
 static constexpr int CeilDivide(int numerator, int denominator)
 {
     return numerator / denominator + (numerator % denominator != 0);
+}
+
+inline double AngleHorizon(const double x1, const double y1, const double x2, const double y2)
+{
+    return std::atan2(y2 - y1, x2 - x1);
 }
 
 inline double RandomDouble(double minimum, double maximum)

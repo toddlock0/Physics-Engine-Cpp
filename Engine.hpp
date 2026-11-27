@@ -21,8 +21,8 @@ public:
 private:
     std::vector<Ball> mBalls;
     std::vector<std::vector<std::vector<int>>> mSectorMap;
-    bool mClicked = false;
-    Vector2 mMousePosition;
+    bool mMouseClicked = false;
+    Vector2 mMousePosition{};
     std::chrono::steady_clock::time_point mNextTick =
         std::chrono::steady_clock::now();
     std::uint64_t mTickCount = 0;
