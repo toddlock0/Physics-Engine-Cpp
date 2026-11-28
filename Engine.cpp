@@ -291,6 +291,36 @@ void Engine::run()
         if (currentTime >= mNextSecond)
         {
             std::cout << "FPS: " << mFrameCount << ", Collisions: " << mCollisionCount << std::endl;
+
+            if (mCollisionCount > POP_COLLISION_COUNT)
+            {
+                std::cout << "   Popped!" << std::endl;
+
+                // Find sector with the most collisions
+                int maxCollisionsSectorX = 0;
+                int maxCollisionsSectorY = 0;
+                int maxCollisions = mSectorMap[maxCollisionsSectorX][maxCollisionsSectorY].size();
+
+                for (int sectorX = 1; sectorX < NUMBER_X_SEARCH_SECTORS; sectorX++)
+                {
+                    for (int sectorY = 1; sectorY < NUMBER_Y_SEARCH_SECTORS; sectorY++)
+                    {
+                        int sectorMaxCollisions = mSectorMap[sectorX][sectorY].size();
+                        if (sectorMaxCollisions > maxCollisions)
+                        {
+                            maxCollisionsSectorX = sectorX;
+                            maxCollisionsSectorY = sectorY;
+                            maxCollisions = sectorMaxCollisions;
+                        }
+                    }
+                }
+
+                for (Ball& ball : mBalls)
+                {
+                    ball.ApplyPop(maxCollisionsSectorX, maxCollisionsSectorY);
+                }
+            }
+
             mFrameCount = 0;
             mCollisionCount = 0;
             mNextSecond += std::chrono::duration_cast<std::chrono::steady_clock::duration>(

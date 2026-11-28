@@ -6,7 +6,7 @@
 
 
 inline constexpr long long SECOND_IN_NS = 1000000000;
-inline constexpr double FRAMES_PER_SECOND = 120.0;
+inline constexpr double FRAMES_PER_SECOND = 60.0;
 inline constexpr double TICK_DURATION_S = 1.0 / FRAMES_PER_SECOND;
 
 inline constexpr std::chrono::duration<double> TICK_DURATION =
@@ -42,3 +42,6 @@ inline constexpr double SECTOR_SIZE_Y = BALL_MAX_RADIUS;
 
 inline constexpr double CLICK_GRAVITY_SPRING_CONSTANT = 100000000.0;
 inline constexpr double PI_DOUBLE = 3.14159265358979323846;
+
+inline constexpr int POP_COLLISION_COUNT = 2000;
+inline constexpr double POP_VELOCITY_DELTA = 700.0;

@@ -114,6 +114,32 @@ void Ball::ApplyMouseFlick(double mousePositionX, double mousePositionY)
     mVelocityY += (impulse * directionY) / mass;
 }
 
+void Ball::ApplyPop(const int centerSectorX, const int centerSectorY)
+{
+    double popCenterX = (centerSectorX * BALL_MAX_RADIUS) + (BALL_MAX_RADIUS * 0.5);
+    double popCenterY = (centerSectorY * BALL_MAX_RADIUS) + (BALL_MAX_RADIUS * 0.5);
+
+    double dx = mPositionX - popCenterX;
+    double dy = mPositionY - popCenterY;
+
+    const double distance = EuclideanDistance(dx, dy);
+
+    if (distance == 0.0)
+    {
+        const double angle = Utility::RandomDouble(0.0, 2.0 * PI_DOUBLE);
+        dx = std::cos(angle);
+        dy = std::sin(angle);
+    }
+    else
+    {
+        dx /= distance;
+        dy /= distance;
+    }
+
+    mVelocityX += POP_VELOCITY_DELTA * dx;
+    mVelocityY += POP_VELOCITY_DELTA * dy;
+}
+
 double Ball::EuclideanDistance(const double x, const double y) const
 {
     const double positionDifferenceX = mPositionX - x;

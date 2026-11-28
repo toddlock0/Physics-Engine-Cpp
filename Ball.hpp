@@ -17,6 +17,7 @@ public:
     void ApplyWallBounce(CollisionType collisionType);
     void ApplyBallBounce(Ball& other);
     void ApplyMouseFlick(double mousePositionX, double mousePositionY);
+    void ApplyPop(const int centerSectorX, const int centerSectorY);
 
     double EuclideanDistance(double x, double y) const;
 
