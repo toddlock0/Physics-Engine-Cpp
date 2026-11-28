@@ -203,7 +203,7 @@ void Engine::run()
         // 3) Update velocities for the balls that just collided
         while (collisionTime < TICK_DURATION_S)
         {
-            // Build map of all balls that could possibly collide with each sector
+            // Build map of all balls that could possibly collide within each sector
             BuildSectorMap();
 
             const double tickTimeRemaining = TICK_DURATION_S - collisionTime;
