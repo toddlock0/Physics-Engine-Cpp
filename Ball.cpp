@@ -81,15 +81,17 @@ void Ball::ApplyBallBounce(Ball& other)
          + relativeVelocityY * positionDifferenceY) / distance;
     const double normalizedPositionDifferenceX = positionDifferenceX / distance;
     const double normalizedPositionDifferenceY = positionDifferenceY / distance;
-    const double velocityChangeX =
-        velocityComponentPerpendicularToTangent * normalizedPositionDifferenceX;
-    const double velocityChangeY =
-        velocityComponentPerpendicularToTangent * normalizedPositionDifferenceY;
+    const double volume = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
+    const double mass = BALL_DENSITY * volume;
+    const double otherVolume = (4.0 / 3.0) * PI_DOUBLE * std::pow(other.mRadius, 3);
+    const double otherMass = BALL_DENSITY * otherVolume;
+    const double impulse =
+        (-2.0 * velocityComponentPerpendicularToTangent) / (1.0 / mass + 1.0 / otherMass);
 
-    mVelocityX -= velocityChangeX;
-    mVelocityY -= velocityChangeY;
-    other.mVelocityX += velocityChangeX;
-    other.mVelocityY += velocityChangeY;
+    mVelocityX += (impulse / mass) * normalizedPositionDifferenceX;
+    mVelocityY += (impulse / mass) * normalizedPositionDifferenceY;
+    other.mVelocityX -= (impulse / otherMass) * normalizedPositionDifferenceX;
+    other.mVelocityY -= (impulse / otherMass) * normalizedPositionDifferenceY;
 }
 
 void Ball::ApplyMouseFlick(double mousePositionX, double mousePositionY)

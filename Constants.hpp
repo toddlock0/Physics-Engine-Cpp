@@ -6,7 +6,7 @@
 
 
 inline constexpr long long SECOND_IN_NS = 1000000000;
-inline constexpr double FRAMES_PER_SECOND = 60.0;
+inline constexpr double FRAMES_PER_SECOND = 120.0;
 inline constexpr double TICK_DURATION_S = 1.0 / FRAMES_PER_SECOND;
 
 inline constexpr std::chrono::duration<double> TICK_DURATION =
