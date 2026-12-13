@@ -197,7 +197,8 @@ void Ball::ApplyPop(const int centerSectorX, const int centerSectorY)
     double dx = mPositionX - popCenterX;
     double dy = mPositionY - popCenterY;
 
-    const double distance = EuclideanDistance(dx, dy);
+    // dx, dy are already the offset from the pop center, so take their length directly
+    const double distance = std::hypot(dx, dy);
 
     if (distance == 0.0)
     {

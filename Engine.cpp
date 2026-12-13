@@ -164,6 +164,36 @@ int Engine::FindClosestBallToMouse() const
     return closestBallIndex;
 }
 
+void Engine::PopBusiestSector()
+{
+    std::cout << "   Popped!" << std::endl;
+
+    // Find the sector with the most balls in it (row 0 and column 0 included,
+    // since balls resting on the floor have their centers in row 0)
+    int busiestSectorX = 0;
+    int busiestSectorY = 0;
+    std::size_t mostBalls = 0;
+
+    for (int sectorX = 0; sectorX < NUMBER_X_SEARCH_SECTORS; sectorX++)
+    {
+        for (int sectorY = 0; sectorY < NUMBER_Y_SEARCH_SECTORS; sectorY++)
+        {
+            const std::size_t ballsInSector = mSectorMap[sectorX][sectorY].size();
+            if (ballsInSector > mostBalls)
+            {
+                busiestSectorX = sectorX;
+                busiestSectorY = sectorY;
+                mostBalls = ballsInSector;
+            }
+        }
+    }
+
+    for (Ball& ball : mBalls)
+    {
+        ball.ApplyPop(busiestSectorX, busiestSectorY);
+    }
+}
+
 void Engine::run()
 {
     std::chrono::steady_clock::time_point startTime =
@@ -216,6 +246,7 @@ void Engine::run()
         // 1) Find time of first collision t1
         // 2) Move all balls for time t1
         // 3) Update velocities for the balls that just collided
+        int tickCollisionCount = 0;
         while (collisionTime < TICK_DURATION_S)
         {
             // Build map of all balls that could possibly collide within each sector
@@ -244,12 +275,22 @@ void Engine::run()
                 || (earliestCollision.mType == CollisionType::BallToWallY))
             {
                 mCollisionCount++;
+                tickCollisionCount++;
                 mBalls[earliestCollision.mBallIndex1].ApplyWallBounce(earliestCollision.mType);
             }
             else if (earliestCollision.mType == CollisionType::BallToBall)
             {
                 mCollisionCount++;
+                tickCollisionCount++;
                 mBalls[earliestCollision.mBallIndex1].ApplyBallBounce(mBalls[earliestCollision.mBallIndex2]);
+            }
+
+            // Too many collisions in this tick: pop right away to break up the jam,
+            // then start counting again in case it is still stuck
+            if (tickCollisionCount > POP_COLLISION_COUNT)
+            {
+                PopBusiestSector();
+                tickCollisionCount = 0;
             }
         }
 
@@ -321,35 +362,6 @@ void Engine::run()
         if (currentTime >= mNextSecond)
         {
             std::cout << "FPS: " << mFrameCount << ", Collisions: " << mCollisionCount << std::endl;
-
-            if (mCollisionCount > POP_COLLISION_COUNT)
-            {
-                std::cout << "   Popped!" << std::endl;
-
-                // Find sector with the most collisions
-                int maxCollisionsSectorX = 0;
-                int maxCollisionsSectorY = 0;
-                int maxCollisions = mSectorMap[maxCollisionsSectorX][maxCollisionsSectorY].size();
-
-                for (int sectorX = 1; sectorX < NUMBER_X_SEARCH_SECTORS; sectorX++)
-                {
-                    for (int sectorY = 1; sectorY < NUMBER_Y_SEARCH_SECTORS; sectorY++)
-                    {
-                        int sectorMaxCollisions = mSectorMap[sectorX][sectorY].size();
-                        if (sectorMaxCollisions > maxCollisions)
-                        {
-                            maxCollisionsSectorX = sectorX;
-                            maxCollisionsSectorY = sectorY;
-                            maxCollisions = sectorMaxCollisions;
-                        }
-                    }
-                }
-
-                for (Ball& ball : mBalls)
-                {
-                    ball.ApplyPop(maxCollisionsSectorX, maxCollisionsSectorY);
-                }
-            }
 
             mFrameCount = 0;
             mCollisionCount = 0;
