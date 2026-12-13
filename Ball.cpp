@@ -41,6 +41,7 @@ void Ball::Move(double time)
 void Ball::ApplyGravity()
 {
     mVelocityY += GRAVITY_ACCELERATION / FRAMES_PER_SECOND;
+    mAngularVelocity *= (1.0 - ANGULAR_DAMPING / FRAMES_PER_SECOND);
 }
 
 void Ball::ApplyGravityField(const Vector2& mousePosition)
@@ -112,7 +113,8 @@ void Ball::ApplyWallBounce(CollisionType collisionType)
     }
 
     const double vt = (mVelocityX * tx + mVelocityY * ty) - mAngularVelocity * mRadius;
-    const double jn = -(1.0 + WALL_RESTITUTION) * vn * ballMass;
+    const double restitution = (-vn < RESTING_SPEED) ? 0.0 : WALL_RESTITUTION;
+    const double jn = -(1.0 + restitution) * vn * ballMass;
 
     const double kt = 1.0 / ballMass + (mRadius * mRadius) / ballInertia;
     double jt = -vt / kt;   // the impulse that would make vt exactly zero
@@ -144,6 +146,11 @@ void Ball::ApplyBallBounce(Ball& other)
     const double velocityComponentPerpendicularToTangent =
         (relativeVelocityX * positionDifferenceX
          + relativeVelocityY * positionDifferenceY) / distance;
+    if (velocityComponentPerpendicularToTangent >= 0.0)
+    {
+        return;   // already separating
+    }
+
     const double normalizedPositionDifferenceX = positionDifferenceX / distance;
     const double normalizedPositionDifferenceY = positionDifferenceY / distance;
     const double ballMass = mass();
@@ -240,6 +247,17 @@ FutureCollision Ball::FutureCollides(const Ball& other, const double tickTimeRem
     const double c = relativePositionX * relativePositionX
                      + relativePositionY * relativePositionY
                      - combinedRadii * combinedRadii;
+
+    // Already touching or overlapping: decide right now instead of solving the quadratic
+    if (c <= 0.0)
+    {
+        if (b < 0.0)   // centers getting closer: collide immediately
+        {
+            return FutureCollision(0.0, CollisionType::BallToBall, mIndex, other.mIndex);
+        }
+        return FutureCollision(std::numeric_limits<double>::max(), CollisionType::None, -1, -1);
+    }
+
     const double discriminant = b * b - 4.0 * a * c;
     if (discriminant < 0.0)
     {
@@ -266,7 +284,7 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
 
     if (newPositionX - mRadius < MIN_X)
     {
-        const double collisionTime = (MIN_X + mRadius - mPositionX) / mVelocityX;
+        const double collisionTime = std::max(0.0, (MIN_X + mRadius - mPositionX) / mVelocityX);
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallX, mIndex, -1);
@@ -274,7 +292,7 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
     }
     else if (newPositionX + mRadius > MAX_X)
     {
-        const double collisionTime = (MAX_X - mPositionX - mRadius) / mVelocityX;
+        const double collisionTime = std::max(0.0, (MAX_X - mPositionX - mRadius) / mVelocityX);
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallX, mIndex, -1);
@@ -282,7 +300,7 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
     }
     if (newPositionY - mRadius < MIN_Y)
     {
-        const double collisionTime = (MIN_Y + mRadius - mPositionY) / mVelocityY;
+        const double collisionTime = std::max(0.0, (MIN_Y + mRadius - mPositionY) / mVelocityY);
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallY, mIndex, -1);
@@ -290,7 +308,7 @@ FutureCollision Ball::WallCollides(const double tickTimeRemaining) const
     }
     else if (newPositionY + mRadius > MAX_Y)
     {
-        const double collisionTime = (MAX_Y - mPositionY - mRadius) / mVelocityY;
+        const double collisionTime = std::max(0.0, (MAX_Y - mPositionY - mRadius) / mVelocityY);
         if ((0 <= collisionTime) && (collisionTime <= tickTimeRemaining) && (collisionTime < earliestCollision.mTime))
         {
             earliestCollision = FutureCollision(collisionTime, CollisionType::BallToWallY, mIndex, -1);
