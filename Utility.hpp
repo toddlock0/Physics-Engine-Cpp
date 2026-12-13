@@ -28,7 +28,7 @@ inline double RandomDouble(double minimum, double maximum)
 
 inline Color RandomColor()
 {
-    switch (GetRandomValue(0, 15))
+    switch (GetRandomValue(0, 14))
     {
     case 0: return RED;
     case 1: return MAROON;
