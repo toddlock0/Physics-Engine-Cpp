@@ -33,6 +33,10 @@ inline constexpr double BALL_COMBINED_MAX_RADIUS = BALL_MAX_RADIUS * 2.0;
 inline constexpr double BALL_START_MAX_VELOCITY = 50.0;
 inline constexpr double BALL_START_MAX_ANGULAR_VELOCITY = 5.0;
 
+inline constexpr double WALL_RESTITUTION = 0.8;
+inline constexpr double MU_STATIC = 0.6;
+inline constexpr double MU_KINETIC = 0.4;
+
 inline constexpr double CLICK_IMPULSE_N = 100000000000;
 
 inline constexpr int NUMBER_X_SEARCH_SECTORS = Utility::CeilDivide(MAX_X, BALL_MAX_RADIUS);

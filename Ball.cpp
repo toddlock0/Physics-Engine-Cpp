@@ -58,14 +58,75 @@ void Ball::ApplyGravityField(const Vector2& mousePosition)
 
 void Ball::ApplyWallBounce(CollisionType collisionType)
 {
+    double nx = 0.0;
+    double ny = 0.0;
+    double tx = 0.0;
+    double ty = 0.0;
+
     if (collisionType == CollisionType::BallToWallX)
     {
-        mVelocityX *= -0.8;
+        // It's colliding with the left wall
+        if (mPositionX < (MIN_X + MAX_X) / 2.0)
+        {
+            nx = 1.0;
+            ny = 0.0;
+            tx = 0.0;
+            ty = 1.0;
+        }
+        // It's colliding with the right wall
+        else
+        {
+            nx = -1.0;
+            ny = 0.0;
+            tx = 0.0;
+            ty = -1.0;
+        }
     }
     else if (collisionType == CollisionType::BallToWallY)
     {
-        mVelocityY *= -0.8;
+        // It's colliding with the bottom wall
+        if (mPositionY < (MIN_Y + MAX_Y) / 2.0)
+        {
+            nx = 0.0;
+            ny = 1.0;
+            tx = -1.0;
+            ty = 0.0;
+        }
+        // It's colliding with the top wall
+        else
+        {
+            nx = 0.0;
+            ny = -1.0;
+            tx = 1.0;
+            ty = 0.0;
+        }
     }
+
+    const double ballMass = mass();
+    const double ballInertia = inertia();
+
+    const double vn = mVelocityX * nx + mVelocityY * ny;
+    if (vn >= 0.0)
+    {
+        return;
+    }
+
+    const double vt = (mVelocityX * tx + mVelocityY * ty) - mAngularVelocity * mRadius;
+    const double jn = -(1.0 + WALL_RESTITUTION) * vn * ballMass;
+
+    const double kt = 1.0 / ballMass + (mRadius * mRadius) / ballInertia;
+    double jt = -vt / kt;   // the impulse that would make vt exactly zero
+
+    const double maxFriction = MU_STATIC * std::abs(jn);
+    if (std::abs(jt) > maxFriction)
+    {
+        jt = -MU_KINETIC * jn * (vt > 0.0 ? 1.0 : -1.0);
+    }
+
+    mVelocityX += (jn * nx + jt * tx) / ballMass;
+    mVelocityY += (jn * ny + jt * ty) / ballMass;
+    mAngularVelocity -= (jt * mRadius) / ballInertia;
+
 }
 
 void Ball::ApplyBallBounce(Ball& other)
