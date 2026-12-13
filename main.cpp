@@ -2,9 +2,12 @@
 
 #include <raylib.h>
 
+#include "Constants.hpp"
+
+
 int main()
 {
-    InitWindow(1200, 800, "Physics Engine");
+    InitWindow(MAX_X, MAX_Y, "Physics Engine");
 
     Engine engine;
     engine.run();

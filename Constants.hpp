@@ -18,12 +18,12 @@ inline constexpr double SLEEP_TIME_NS = 1.0 / (UPDATE_RATE_NS * 100.0);
 inline constexpr double GRAVITY_SCALE_FACTOR = 40.0;
 inline constexpr double GRAVITY_ACCELERATION = -9.81 * GRAVITY_SCALE_FACTOR;
 
-inline constexpr int NUMBER_BALLS = 100;
+inline constexpr int NUMBER_BALLS = 150;
 
 inline constexpr double MIN_X = 0.0;
-inline constexpr double MAX_X = 1200.0;
+inline constexpr double MAX_X = 1920.0;
 inline constexpr double MIN_Y = 0.0;
-inline constexpr double MAX_Y = 800.0;
+inline constexpr double MAX_Y = 1080.0;
 
 inline constexpr double BALL_DENSITY = 1000.0;
 
@@ -43,5 +43,5 @@ inline constexpr double SECTOR_SIZE_Y = BALL_MAX_RADIUS;
 inline constexpr double CLICK_GRAVITY_SPRING_CONSTANT = 100000000.0;
 inline constexpr double PI_DOUBLE = 3.14159265358979323846;
 
-inline constexpr int POP_COLLISION_COUNT = 2000;
+inline constexpr int POP_COLLISION_COUNT = NUMBER_BALLS * 20;
 inline constexpr double POP_VELOCITY_DELTA = 700.0;
