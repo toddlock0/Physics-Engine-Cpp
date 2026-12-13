@@ -34,6 +34,7 @@ public:
     double angle() const;
     double radius() const;
     double mass() const;
+    double inertia() const;
     Color color() const;
 
 private:

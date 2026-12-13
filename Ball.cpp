@@ -284,6 +284,11 @@ double Ball::mass() const
     return BALL_DENSITY * volume;
 }
 
+double Ball::inertia() const
+{
+    return 0.4 * mass() * mRadius * mRadius;
+}
+
 Color Ball::color() const
 {
     return mColor;
