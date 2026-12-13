@@ -46,5 +46,7 @@ private:
     double mAngularVelocity;
     double mAngle;
     double mRadius;
+    double mMass;
+    double mInertia;
     Color mColor;
 };

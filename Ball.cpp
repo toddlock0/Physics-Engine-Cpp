@@ -13,6 +13,8 @@ Ball::Ball(int index)
       mAngularVelocity(Utility::RandomDouble(-BALL_START_MAX_ANGULAR_VELOCITY, BALL_START_MAX_ANGULAR_VELOCITY)),
       mAngle(Utility::RandomDouble(0.0, 2.0 * PI_DOUBLE)),
       mRadius(Utility::RandomDouble(BALL_MIN_RADIUS, BALL_MAX_RADIUS)),
+      mMass(BALL_DENSITY * (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3)),
+      mInertia((2.0 / 5.0) * mMass * mRadius * mRadius),
       mColor(Utility::RandomColor())
 {
 }
@@ -27,6 +29,8 @@ Ball::Ball(int index, double positionX, double positionY, double velocityX,
       mAngularVelocity(Utility::RandomDouble(-BALL_START_MAX_ANGULAR_VELOCITY, BALL_START_MAX_ANGULAR_VELOCITY)),
       mAngle(Utility::RandomDouble(0.0, 2.0 * PI_DOUBLE)),
       mRadius(radius),
+      mMass(BALL_DENSITY * (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3)),
+      mInertia((2.0 / 5.0) * mMass * mRadius * mRadius),
       mColor(Utility::RandomColor())
 {
 }
@@ -359,13 +363,12 @@ double Ball::radius() const
 
 double Ball::mass() const
 {
-    const double volume = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
-    return BALL_DENSITY * volume;
+    return mMass;
 }
 
 double Ball::inertia() const
 {
-    return 0.4 * mass() * mRadius * mRadius;
+    return mInertia;
 }
 
 Color Ball::color() const
