@@ -282,6 +282,21 @@ void Engine::run()
                 radius,
                 ball.color());
 
+            const double angle = ball.angle();
+            const double dx = ball.radius() * std::cos(angle);
+            const double dy = ball.radius() * std::sin(angle);
+
+            const Vector2 start{
+                static_cast<float>(ball.positionX() - dx),
+                static_cast<float>(MAX_Y - (ball.positionY() - dy))
+            };
+            const Vector2 end{
+                static_cast<float>(ball.positionX() + dx),
+                static_cast<float>(MAX_Y - (ball.positionY() + dy))
+            };
+
+            DrawLineEx(start, end, 2.0f, BLACK);
+
             Color borderColor = ball.index() == mBallCurrentlyFlicking ? WHITE : BLACK;
             float borderWidth = ball.index() == mBallCurrentlyFlicking ? 3.0f : 2.0f;
 

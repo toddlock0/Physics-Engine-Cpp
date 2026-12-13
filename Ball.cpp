@@ -8,8 +8,10 @@ Ball::Ball(int index)
     : mIndex(index),
       mPositionX(Utility::RandomDouble(MIN_X + BALL_MAX_RADIUS, MAX_X - BALL_MAX_RADIUS)),
       mPositionY(Utility::RandomDouble(MIN_Y + BALL_MAX_RADIUS, MAX_Y - BALL_MAX_RADIUS)),
-      mVelocityX(Utility::RandomDouble(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
-      mVelocityY(Utility::RandomDouble(-BALL_START_MAX_SPEED, BALL_START_MAX_SPEED)),
+      mVelocityX(Utility::RandomDouble(-BALL_START_MAX_VELOCITY, BALL_START_MAX_VELOCITY)),
+      mVelocityY(Utility::RandomDouble(-BALL_START_MAX_VELOCITY, BALL_START_MAX_VELOCITY)),
+      mAngularVelocity(Utility::RandomDouble(-BALL_START_MAX_ANGULAR_VELOCITY, BALL_START_MAX_ANGULAR_VELOCITY)),
+      mAngle(Utility::RandomDouble(0.0, 2.0 * PI_DOUBLE)),
       mRadius(Utility::RandomDouble(BALL_MIN_RADIUS, BALL_MAX_RADIUS)),
       mColor(Utility::RandomColor())
 {
@@ -22,6 +24,8 @@ Ball::Ball(int index, double positionX, double positionY, double velocityX,
       mPositionY(positionY),
       mVelocityX(velocityX),
       mVelocityY(velocityY),
+      mAngularVelocity(Utility::RandomDouble(-BALL_START_MAX_ANGULAR_VELOCITY, BALL_START_MAX_ANGULAR_VELOCITY)),
+      mAngle(Utility::RandomDouble(0.0, 2.0 * PI_DOUBLE)),
       mRadius(radius),
       mColor(Utility::RandomColor())
 {
@@ -31,6 +35,7 @@ void Ball::Move(double time)
 {
     mPositionX += mVelocityX * time;
     mPositionY += mVelocityY * time;
+    mAngle += mAngularVelocity * time;
 }
 
 void Ball::ApplyGravity()
@@ -260,6 +265,16 @@ double Ball::velocityX() const
 double Ball::velocityY() const
 {
     return mVelocityY;
+}
+
+double Ball::angularVelocity() const
+{
+    return mAngularVelocity;
+}
+
+double Ball::angle() const
+{
+    return mAngle;
 }
 
 double Ball::radius() const

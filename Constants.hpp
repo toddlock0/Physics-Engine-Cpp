@@ -30,7 +30,8 @@ inline constexpr double BALL_DENSITY = 1000.0;
 inline constexpr double BALL_MIN_RADIUS = 10.0;
 inline constexpr double BALL_MAX_RADIUS = 40.0;
 inline constexpr double BALL_COMBINED_MAX_RADIUS = BALL_MAX_RADIUS * 2.0;
-inline constexpr double BALL_START_MAX_SPEED = 50.0;
+inline constexpr double BALL_START_MAX_VELOCITY = 50.0;
+inline constexpr double BALL_START_MAX_ANGULAR_VELOCITY = 5.0;
 
 inline constexpr double CLICK_IMPULSE_N = 100000000000;
 

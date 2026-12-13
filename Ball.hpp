@@ -30,6 +30,8 @@ public:
     double positionY() const;
     double velocityX() const;
     double velocityY() const;
+    double angularVelocity() const;
+    double angle() const;
     double radius() const;
     Color color() const;
 
@@ -39,6 +41,8 @@ private:
     double mPositionY;
     double mVelocityX;
     double mVelocityY;
+    double mAngularVelocity;
+    double mAngle;
     double mRadius;
     Color mColor;
 };
