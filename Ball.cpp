@@ -46,9 +46,8 @@ void Ball::ApplyGravity()
 void Ball::ApplyGravityField(const Vector2& mousePosition)
 {
     const double distance = EuclideanDistance(mousePosition.x, mousePosition.y);
-    const double volume_3d = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
-    const double mass = BALL_DENSITY * volume_3d;
-    const double force = ((CLICK_GRAVITY_SPRING_CONSTANT * distance) / mass);
+    const double ballMass = mass();
+    const double force = ((CLICK_GRAVITY_SPRING_CONSTANT * distance) / ballMass);
     const double angle_radians = Utility::AngleHorizon(mPositionX, mPositionY, mousePosition.x, mousePosition.y);
     const double force_x = force * std::cos(angle_radians);
     const double force_y = force * std::sin(angle_radians);
@@ -86,15 +85,13 @@ void Ball::ApplyBallBounce(Ball& other)
          + relativeVelocityY * positionDifferenceY) / distance;
     const double normalizedPositionDifferenceX = positionDifferenceX / distance;
     const double normalizedPositionDifferenceY = positionDifferenceY / distance;
-    const double volume = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
-    const double mass = BALL_DENSITY * volume;
-    const double otherVolume = (4.0 / 3.0) * PI_DOUBLE * std::pow(other.mRadius, 3);
-    const double otherMass = BALL_DENSITY * otherVolume;
+    const double ballMass = mass();
+    const double otherMass = other.mass();
     const double impulse =
-        (-2.0 * velocityComponentPerpendicularToTangent) / (1.0 / mass + 1.0 / otherMass);
+        (-2.0 * velocityComponentPerpendicularToTangent) / (1.0 / ballMass + 1.0 / otherMass);
 
-    mVelocityX += (impulse / mass) * normalizedPositionDifferenceX;
-    mVelocityY += (impulse / mass) * normalizedPositionDifferenceY;
+    mVelocityX += (impulse / ballMass) * normalizedPositionDifferenceX;
+    mVelocityY += (impulse / ballMass) * normalizedPositionDifferenceY;
     other.mVelocityX -= (impulse / otherMass) * normalizedPositionDifferenceX;
     other.mVelocityY -= (impulse / otherMass) * normalizedPositionDifferenceY;
 }
@@ -110,15 +107,14 @@ void Ball::ApplyMouseFlick(double mousePositionX, double mousePositionY)
         return;
     }
 
-    const double volume = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
-    const double mass = BALL_DENSITY * volume;
+    const double ballMass = mass();
 
     const double directionX = differenceX / distance;
     const double directionY = differenceY / distance;
 
     const double impulse = CLICK_IMPULSE_N;
-    mVelocityX += (impulse * directionX) / mass;
-    mVelocityY += (impulse * directionY) / mass;
+    mVelocityX += (impulse * directionX) / ballMass;
+    mVelocityY += (impulse * directionY) / ballMass;
 }
 
 void Ball::ApplyPop(const int centerSectorX, const int centerSectorY)
@@ -280,6 +276,12 @@ double Ball::angle() const
 double Ball::radius() const
 {
     return mRadius;
+}
+
+double Ball::mass() const
+{
+    const double volume = (4.0 / 3.0) * PI_DOUBLE * std::pow(mRadius, 3);
+    return BALL_DENSITY * volume;
 }
 
 Color Ball::color() const

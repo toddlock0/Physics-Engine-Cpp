@@ -33,6 +33,7 @@ public:
     double angularVelocity() const;
     double angle() const;
     double radius() const;
+    double mass() const;
     Color color() const;
 
 private:
