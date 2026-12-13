@@ -50,9 +50,24 @@ FutureCollision Engine::findNextCollisionInSector(const int sectorX, const int s
 
     for (int i = 0; i < mSectorMap[sectorX][sectorY].size(); i++)
     {
+        const Ball& ball1 = mBalls[mSectorMap[sectorX][sectorY][i]];
+        const int ball1SectorX = static_cast<int>(ball1.positionX() / SECTOR_SIZE_X);
+        const int ball1SectorY = static_cast<int>(ball1.positionY() / SECTOR_SIZE_Y);
+
         for (int p = i + 1; p < mSectorMap[sectorX][sectorY].size(); p++)
         {
-            FutureCollision ballCollision = mBalls[mSectorMap[sectorX][sectorY][i]].FutureCollides(mBalls[mSectorMap[sectorX][sectorY][p]], tickTimeRemaining);
+            const Ball& ball2 = mBalls[mSectorMap[sectorX][sectorY][p]];
+            const int ball2SectorX = static_cast<int>(ball2.positionX() / SECTOR_SIZE_X);
+            const int ball2SectorY = static_cast<int>(ball2.positionY() / SECTOR_SIZE_Y);
+            const int canonicalSectorX = std::max(std::max(ball1SectorX, ball2SectorX) - 1, 0);
+            const int canonicalSectorY = std::max(std::max(ball1SectorY, ball2SectorY) - 1, 0);
+
+            if ((sectorX != canonicalSectorX) || (sectorY != canonicalSectorY))
+            {
+                continue;
+            }
+
+            FutureCollision ballCollision = ball1.FutureCollides(ball2, tickTimeRemaining);
             if (ballCollision.mTime < earliestCollision.mTime)
             {
                 earliestCollision = ballCollision;
