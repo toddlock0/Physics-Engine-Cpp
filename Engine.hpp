@@ -17,6 +17,7 @@ public:
 
     void BuildSectorMap();
     void PopBusiestSector();
+    void CorrectPositions();
     void initializeBalls();
     void run();
 

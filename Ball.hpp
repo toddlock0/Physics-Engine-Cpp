@@ -18,6 +18,8 @@ public:
     void ApplyBallBounce(Ball& other);
     void ApplyMouseFlick(double mousePositionX, double mousePositionY);
     void ApplyPop(const int centerSectorX, const int centerSectorY);
+    void SeparateFrom(Ball& other);
+    void ClampInsideWalls();
 
     double EuclideanDistance(double x, double y) const;
 

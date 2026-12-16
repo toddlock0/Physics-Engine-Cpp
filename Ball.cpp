@@ -42,9 +42,48 @@ void Ball::Move(double time)
     mAngle += mAngularVelocity * time;
 }
 
+// Position correction: if this ball overlaps other, push both apart along the line between
+// their centers. Only positions change, never velocities. The lighter ball moves more.
+void Ball::SeparateFrom(Ball& other)
+{
+    const double dx = mPositionX - other.mPositionX;
+    const double dy = mPositionY - other.mPositionY;
+    const double distance = std::hypot(dx, dy);
+    const double overlap = mRadius + other.mRadius - distance;
+    if (overlap <= POSITION_SLOP || distance == 0.0)
+    {
+        return;
+    }
+
+    const double push = POSITION_CORRECTION_FRACTION * (overlap - POSITION_SLOP);
+    const double inverseMass = 1.0 / mMass;
+    const double otherInverseMass = 1.0 / other.mMass;
+    const double share = inverseMass / (inverseMass + otherInverseMass);
+    const double otherShare = otherInverseMass / (inverseMass + otherInverseMass);
+    const double nx = dx / distance;
+    const double ny = dy / distance;
+
+    mPositionX += nx * push * share;
+    mPositionY += ny * push * share;
+    other.mPositionX -= nx * push * otherShare;
+    other.mPositionY -= ny * push * otherShare;
+}
+
+// Position correction: put the ball back inside the walls if it has drifted past one
+void Ball::ClampInsideWalls()
+{
+    if (mPositionX < MIN_X + mRadius) mPositionX = MIN_X + mRadius;
+    if (mPositionX > MAX_X - mRadius) mPositionX = MAX_X - mRadius;
+    if (mPositionY < MIN_Y + mRadius) mPositionY = MIN_Y + mRadius;
+    if (mPositionY > MAX_Y - mRadius) mPositionY = MAX_Y - mRadius;
+}
+
 void Ball::ApplyGravity()
 {
-    mVelocityY += GRAVITY_ACCELERATION / FRAMES_PER_SECOND;
+    if (GRAVITY_ENABLED)
+    {
+        mVelocityY += GRAVITY_ACCELERATION / FRAMES_PER_SECOND;
+    }
     mAngularVelocity *= (1.0 - ANGULAR_DAMPING / FRAMES_PER_SECOND);
 }
 
@@ -155,17 +194,44 @@ void Ball::ApplyBallBounce(Ball& other)
         return;   // already separating
     }
 
-    const double normalizedPositionDifferenceX = positionDifferenceX / distance;
-    const double normalizedPositionDifferenceY = positionDifferenceY / distance;
     const double ballMass = mass();
     const double otherMass = other.mass();
-    const double impulse =
-        (-2.0 * velocityComponentPerpendicularToTangent) / (1.0 / ballMass + 1.0 / otherMass);
 
-    mVelocityX += (impulse / ballMass) * normalizedPositionDifferenceX;
-    mVelocityY += (impulse / ballMass) * normalizedPositionDifferenceY;
-    other.mVelocityX -= (impulse / otherMass) * normalizedPositionDifferenceX;
-    other.mVelocityY -= (impulse / otherMass) * normalizedPositionDifferenceY;
+    // n = normalizedPositionDifference (from other to this)
+    const double nx = positionDifferenceX / distance;
+    const double ny = positionDifferenceY / distance;
+    // t = n rotated 90° counter-clockwise
+    const double tx = -ny;
+    const double ty = nx;
+
+    const double relVx = mVelocityX - other.mVelocityX;
+    const double relVy = mVelocityY - other.mVelocityY;
+
+    const double vn = relVx * nx + relVy * ny;               // closing speed (negative = approaching)
+    const double vt = relVx * tx + relVy * ty
+                    - mAngularVelocity * mRadius
+                    - other.mAngularVelocity * other.mRadius;  // sliding speed at contact
+
+    const double jn = -(1.0 + BALL_RESTITUTION) * vn / (1.0 / ballMass + 1.0 / otherMass);
+
+    const double kt = 1.0 / ballMass + 1.0 / otherMass
+                + (mRadius * mRadius) / mInertia
+                + (other.mRadius * other.mRadius) / other.inertia();
+
+    double jt = -vt / kt;                          // the impulse that would stop the sliding
+    if (std::abs(jt) > MU_STATIC * jn)             // more than static friction can give?
+    {
+        jt = -MU_KINETIC * jn * (vt > 0.0 ? 1.0 : -1.0);   // slide, at kinetic friction
+    }
+
+    mVelocityX       += (jn * nx + jt * tx) / ballMass;
+    mVelocityY       += (jn * ny + jt * ty) / ballMass;
+    other.mVelocityX -= (jn * nx + jt * tx) / otherMass;
+    other.mVelocityY -= (jn * ny + jt * ty) / otherMass;
+
+    // Change in angular velocity: (lever arm × friction impulse) / inertia
+    mAngularVelocity       -= (mRadius * jt) / mInertia;
+    other.mAngularVelocity -= (other.mRadius * jt) / other.inertia();
 }
 
 void Ball::ApplyMouseFlick(double mousePositionX, double mousePositionY)
@@ -256,7 +322,9 @@ FutureCollision Ball::FutureCollides(const Ball& other, const double tickTimeRem
     // Already touching or overlapping: decide right now instead of solving the quadratic
     if (c <= 0.0)
     {
-        if (b < 0.0)   // centers getting closer: collide immediately
+        // Closing speed along the normal is about -b / (2 * combinedRadii). Collide only if they
+        // close faster than MIN_APPROACH_SPEED; slower contacts are handled by position correction
+        if (b < -2.0 * combinedRadii * MIN_APPROACH_SPEED)
         {
             return FutureCollision(0.0, CollisionType::BallToBall, mIndex, other.mIndex);
         }

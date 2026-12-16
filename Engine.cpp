@@ -194,6 +194,25 @@ void Engine::PopBusiestSector()
     }
 }
 
+void Engine::CorrectPositions()
+{
+    // Push overlapping pairs apart. Checks every pair, which is cheap for ~100 balls
+    // (about 5000 distance checks per tick); switch to the sector map if NUMBER_BALLS grows a lot.
+    for (std::size_t i = 0; i < mBalls.size(); i++)
+    {
+        for (std::size_t j = i + 1; j < mBalls.size(); j++)
+        {
+            mBalls[i].SeparateFrom(mBalls[j]);
+        }
+    }
+
+    // Pushing apart can nudge a ball slightly past a wall, so put it back inside
+    for (Ball& ball : mBalls)
+    {
+        ball.ClampInsideWalls();
+    }
+}
+
 void Engine::run()
 {
     std::chrono::steady_clock::time_point startTime =
@@ -293,6 +312,9 @@ void Engine::run()
                 tickCollisionCount = 0;
             }
         }
+
+        // Remove any small overlaps left over from slow contacts
+        CorrectPositions();
 
         std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
 
