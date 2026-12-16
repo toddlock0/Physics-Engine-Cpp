@@ -250,10 +250,6 @@ void Engine::run()
             for (Ball& ball : mBalls)
             {
                 ball.ApplyGravity();
-                if (mMouseClicked)
-                {
-                    ball.ApplyGravityField(mMousePosition);
-                }
             }
         }
         else
